@@ -4,6 +4,22 @@ import './styles/global.css';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2000);
+  };
+  
+  // 全局可访问
+  (window as any).__showToast = showToast;
+  
+  // 分镜导航：从故事直接跳转到分镜页并加载该故事
+  (window as any).__navigateToStoryboard = (storyId: string) => {
+    setCurrentView('storyboard');
+    // 存到 localStorage 让 StoryboardView 检测
+    localStorage.setItem('pending_storyboard', storyId);
+  };
 
   return (
     <div className="app">
@@ -15,10 +31,10 @@ function App() {
         <nav className="sidebar-nav">
           <NavBtn icon="🏠" label="首页" active={currentView === 'home'} onClick={() => setCurrentView('home')} />
           <NavBtn icon="🎨" label="AI 创作" active={currentView === 'create'} onClick={() => setCurrentView('create')} />
-          <NavBtn icon="📖" label="故事" active={currentView === 'story'} onClick={() => setCurrentView('story')} />
+          <NavBtn icon="📖" label="项目管理" active={currentView === 'story'} onClick={() => setCurrentView('story')} />
           <NavBtn icon="🎬" label="分镜" active={currentView === 'storyboard'} onClick={() => setCurrentView('storyboard')} />
+          <NavBtn icon="📤" label="导出" active={currentView === 'export'} onClick={() => setCurrentView('export')} />
           <NavBtn icon="👤" label="角色" active={currentView === 'characters'} onClick={() => setCurrentView('characters')} />
-          <NavBtn icon="📚" label="所有故事" active={currentView === 'projects'} onClick={() => setCurrentView('projects')} />
           <NavBtn icon="🗑" label="回收站" active={currentView === 'trash'} onClick={() => setCurrentView('trash')} />
           <NavBtn icon="⚙" label="设置" active={currentView === 'settings'} onClick={() => setCurrentView('settings')} />
         </nav>
@@ -33,12 +49,13 @@ function App() {
         {currentView === 'home' && <HomeView onNavigate={setCurrentView} />}
         {currentView === 'create' && <CreateView />}
         {currentView === 'story' && <StoryView />}
-        {currentView === 'storyboard' && <PlaceholderView icon="🎬" title="分镜管理" sub="快速分镜 · 场景编辑 · 剪映导出" />}
+        {currentView === 'storyboard' && <StoryboardView />}
+        {currentView === 'export' && <ExportView />}
         {currentView === 'characters' && <CharactersView />}
-        {currentView === 'projects' && <ProjectsView />}
         {currentView === 'trash' && <TrashView />}
         {currentView === 'settings' && <SettingsView />}
       </main>
+      {toast && <div className="toast">{toast}</div>}
     </div>
   );
 }
@@ -147,14 +164,14 @@ function CreateView() {
   );
 }
 
-// ─── 故事创作（三种模式） ───
+// ─── 项目管理 ───
 function StoryView() {
   const [stories, setStories] = useState<any[]>([]);
   const [showEditor, setShowEditor] = useState(false);
   const [title, setTitle] = useState(''); const [author, setAuthor] = useState('');
   const [content, setContent] = useState(''); const [mode, setMode] = useState('novel');
+  const [status, setStatus] = useState('连载');
   const [importing, setImporting] = useState(false);
-  const [currentStory, setCurrentStory] = useState<any>(null);
   const [search, setSearch] = useState('');
 
   const load = useCallback(async () => { try { setStories(await invoke<any[]>('list_stories')); } catch (e) { console.error(e); } }, []);
@@ -164,79 +181,28 @@ function StoryView() {
     if (!title.trim() || !content.trim()) return; setImporting(true);
     try {
       const story = await invoke<any>('create_story', { title: title.trim(), author: author.trim() || null, content: content.trim(), mode });
-      setCurrentStory(story); setShowEditor(false); load();
+      setShowEditor(false); load();
+      (window as any).__showToast?.('故事创建成功');
+      if ((window as any).__navigateToStoryboard) { (window as any).__navigateToStoryboard(story.id); }
     } catch (e) { alert('失败: ' + e); } finally { setImporting(false); }
   };
 
   const del = async (id: string) => { try { await invoke('delete_story', { id }); load(); } catch (e) { alert('失败: ' + e); } };
-  const open = async (id: string) => { try { setCurrentStory(await invoke<any>('get_story', { id })); } catch (e) { alert('失败: ' + e); } };
+
   const filtered = stories.filter(s => s.title.includes(search));
 
   const modeInfo: Record<string, { label: string; desc: string; icon: string; gradient: string }> = {
-    novel: { label: '完整小说', desc: '番茄/起点风格，完整文本', icon: '📖', gradient: 'var(--gradient-primary)' },
-    first_person: { label: '第一人称漫剧', desc: '"我"视角，抖音爆款，静态图片+配乐', icon: '🎭', gradient: 'var(--gradient-warm)' },
-    third_person: { label: '第三人称动画', desc: '多角色配音，日漫风格，动态画面', icon: '🎬', gradient: 'var(--gradient-purple)' },
+    novel: { label: '完整小说', desc: '番茄/起点风格', icon: '📖', gradient: 'var(--gradient-primary)' },
+    first_person: { label: '第一人称漫剧', desc: '"我"视角，抖音爆款', icon: '🎭', gradient: 'var(--gradient-warm)' },
+    third_person: { label: '第三人称动画', desc: '多角色配音，日漫风格', icon: '🎬', gradient: 'var(--gradient-purple)' },
   };
-
-  if (currentStory) {
-    const mi = modeInfo[currentStory.mode] || modeInfo.novel;
-    return (
-      <div className="view story-editor-view">
-        <div className="story-editor-header">
-          <button className="back-btn" onClick={() => setCurrentStory(null)}>← 返回</button>
-          <span className="mode-badge" style={{ background: mi.gradient }}>{mi.icon} {mi.label}</span>
-          <h2>{currentStory.title}</h2>
-          <span className="story-char-count">{currentStory.characters?.length || 0} 角色 · {(currentStory.content?.length || 0)} 字</span>
-        </div>
-        <div className="story-editor-body">
-          <div className="story-content-panel glass">
-            <h3>小说原文</h3>
-            <textarea className="story-textarea" value={content || currentStory.content}
-              onChange={e => setContent(e.target.value)} rows={20}
-              placeholder={currentStory.mode === 'first_person' ? '第一人称视角，抖音爆款风格...\n\n例如：\n我叫林北，一个普通到不能再普通的大学生。\n直到那天，我在宿舍楼下捡到了一张泛黄的地图...' : '粘贴小说正文...'} />
-            <button className="save-btn" onClick={async () => {
-              await invoke('save_story', { story: { ...currentStory, content: content || currentStory.content, title, author } });
-              alert('已保存');
-            }}>💾 保存</button>
-          </div>
-          <div className="story-characters-panel glass">
-            <h3>角色</h3>
-            <div className="character-list">
-              {currentStory.first_person_self && (
-                <div className="character-card highlight">
-                  <div className="char-avatar">🙋</div>
-                  <div className="char-info">
-                    <span className="char-name">{currentStory.first_person_self} <span className="first-person-tag">第一人称</span></span>
-                    <span className="char-category">主角</span>
-                    <p className="char-desc">第一人称视角的主角，"我"</p>
-                  </div>
-                </div>
-              )}
-              {currentStory.characters?.map((c: any, i: number) => (
-                <div key={i} className="character-card">
-                  <div className="char-avatar">{c.category === '主角' ? '⭐' : '👤'}</div>
-                  <div className="char-info">
-                    <span className="char-name">{c.name}</span>
-                    <span className="char-category">{c.category}</span>
-                    {c.voice && <span className="char-voice">🎤 {c.voice}</span>}
-                    <p className="char-desc">{c.description}</p>
-                  </div>
-                </div>
-              ))}
-              {(!currentStory.characters || currentStory.characters.length === 0) && !currentStory.first_person_self && <p className="empty-hint">暂无角色</p>}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="view story-view">
       <div className="story-header">
-        <h2>故事创作</h2>
+        <h2>项目管理</h2>
         <div className="story-header-actions">
-          <button className="secondary-btn" onClick={() => { setTitle(''); setAuthor(''); setContent(''); setMode('novel'); setShowEditor(true); }}>✍ 写故事</button>
+          <button className="secondary-btn" onClick={() => { setTitle(''); setAuthor(''); setContent(''); setMode('novel'); setStatus('连载'); setShowEditor(true); }}>✍ 写故事</button>
           <button className="primary-btn" onClick={() => setShowEditor(true)}>📖 导入</button>
         </div>
       </div>
@@ -245,12 +211,10 @@ function StoryView() {
           <h3>{title || content ? '编辑故事' : '新建故事'}</h3>
           <div className="import-field"><label>标题</label><input value={title} onChange={e => setTitle(e.target.value)} placeholder="故事标题" /></div>
           <div className="import-field"><label>作者</label><input value={author} onChange={e => setAuthor(e.target.value)} placeholder="作者（选填）" /></div>
-          <div className="mode-selector">
-            <label>创作模式</label>
+          <div className="mode-selector"><label>创作模式</label>
             <div className="mode-options">
               {Object.entries(modeInfo).map(([k, v]) => (
-                <div key={k} className={`mode-option ${mode === k ? 'active' : ''}`} onClick={() => setMode(k)}
-                  style={mode === k ? { borderColor: v.gradient } : {}}>
+                <div key={k} className={`mode-option ${mode === k ? 'active' : ''}`} onClick={() => setMode(k)}>
                   <span className="mode-icon">{v.icon}</span>
                   <span className="mode-label">{v.label}</span>
                   <span className="mode-desc">{v.desc}</span>
@@ -259,9 +223,13 @@ function StoryView() {
             </div>
           </div>
           <div className="import-field"><label>正文</label>
-            <textarea value={content} onChange={e => setContent(e.target.value)}
-              placeholder={mode === 'first_person' ? '"我"视角，抖音爆款风格，提取精华片段...\n\n例如：\n我叫林北，一个普通到不能再普通的大学生。\n直到那天，我在宿舍楼下捡到了一张泛黄的地图...' : mode === 'third_person' ? '第三人称，围绕主要角色，可加入对白...\n\n例如：\n林北站在高楼的边缘，风吹过他的黑色风衣。\n"这一次，我不会再逃了。"他低声说。' : '粘贴完整小说正文，AI 将自动提取角色...'}
-              rows={8} />
+            <textarea value={content} onChange={e => setContent(e.target.value)} rows={8} />
+          </div>
+          <div className="status-selector"><label>状态</label>
+            <div className="status-options">
+              <button className={`status-btn ${status === '连载' ? 'active' : ''}`} onClick={() => setStatus('连载')}>📖 连载中</button>
+              <button className={`status-btn ${status === '完结' ? 'active' : ''}`} onClick={() => setStatus('完结')}>✅ 已完结</button>
+            </div>
           </div>
           <div className="import-actions">
             <button className="primary-btn" onClick={create} disabled={importing || !title.trim() || !content.trim()}>{importing ? '⏳ 创建中...' : '✨ 创建故事'}</button>
@@ -271,24 +239,31 @@ function StoryView() {
       )}
       <div className="story-search"><input placeholder="搜索故事..." value={search} onChange={e => setSearch(e.target.value)} /></div>
       <div className="story-list">
-        {filtered.map(s => (
-          <div key={s.id} className="story-card glass" onClick={() => { setContent(s.content); setTitle(s.title); setAuthor(s.author || ''); open(s.id); }}>
-            <div className="story-card-header">
-              <h4>{s.title}</h4>
-              <span className="mode-tag" style={{ background: (modeInfo[s.mode]?.gradient || 'var(--gradient-primary)').replace('135deg', '90deg') }}>
-                {modeInfo[s.mode]?.icon} {modeInfo[s.mode]?.label || '完整小说'}
-              </span>
+        {filtered.map(s => {
+          const mi = modeInfo[s.mode] || modeInfo.novel;
+          const scenesCount = s.scenes?.length || 0;
+          const doneCount = s.scenes?.filter((sc: any) => sc.status === 'Done').length || 0;
+          return (
+            <div key={s.id} className="story-card glass" onClick={() => { if ((window as any).__navigateToStoryboard) (window as any).__navigateToStoryboard(s.id); }}>
+              <div className="story-card-top">
+                <span className="mode-tag" style={{ background: mi.gradient }}>{mi.icon} {mi.label}</span>
+                <span className="story-status-badge">{s.status || '连载'}</span>
+              </div>
+              <h3 className="story-card-title">{s.title}</h3>
+              {s.author && <span className="project-author">{s.author}</span>}
+              <p className="story-card-desc">{s.content?.slice(0, 120)}...</p>
+              <div className="story-card-footer">
+                <span>{new Date(s.created_at).toLocaleDateString('zh-CN')}</span>
+                <span>{scenesCount} 场景 · {doneCount} 完成</span>
+                <div className="story-card-actions">
+                  <button className="tiny-btn" title="编辑" onClick={e => { e.stopPropagation(); setTitle(s.title); setAuthor(s.author || ''); setContent(s.content); setMode(s.mode || 'novel'); setShowEditor(true); }}>✏</button>
+                  <button className="tiny-btn del" onClick={e => { e.stopPropagation(); del(s.id); }}>🗑</button>
+                </div>
+              </div>
             </div>
-            <p>{s.author ? `作者: ${s.author}` : ''}</p>
-            <p className="story-card-desc">{s.content?.slice(0, 120)}...</p>
-            <div className="story-card-footer">
-              <span>{new Date(s.created_at).toLocaleDateString('zh-CN')}</span>
-              <span>{s.characters?.length || 0} 角色 · {(s.content?.length || 0)} 字</span>
-              <button className="delete-btn" onClick={e => { e.stopPropagation(); del(s.id); }}>🗑</button>
-            </div>
-          </div>
-        ))}
-        {filtered.length === 0 && <p className="empty-hint">还没有故事</p>}
+          );
+        })}
+        {filtered.length === 0 && <p className="empty-hint">暂无项目</p>}
       </div>
     </div>
   );
@@ -496,49 +471,332 @@ function CharactersView() {
   );
 }
 
-function ProjectsView() {
+// ─── 分镜管理 ───
+function StoryboardView() {
   const [stories, setStories] = useState<any[]>([]);
-  const [search, setSearch] = useState('');
-  const load = useCallback(async () => { try { setStories(await invoke<any[]>('list_stories')); } catch (e) { console.error(e); } }, []);
-  useEffect(() => { load(); }, [load]);
-  const del = async (id: string) => { try { await invoke('delete_story', { id }); load(); } catch (e) { alert('失败: ' + e); } };
-  const open = async (id: string) => { window.location.href = `#story-${id}`; };
-  const filtered = stories.filter(s => s.title.includes(search));
+  const [selectedStory, setSelectedStory] = useState<string | null>(null);
+  const [scenes, setScenes] = useState<any[]>([]);
+  const [editingScene, setEditingScene] = useState<string | null>(null);
+  const [models, setModels] = useState<string>('jimeng');
+  const [generating, setGenerating] = useState(false);
+  const [characters, setCharacters] = useState<any[]>([]);
+  const [showChars, setShowChars] = useState(false);
+  const [smartProgress, setSmartProgress] = useState(0);
+  const [smartRunning, setSmartRunning] = useState(false);
+  const [imageGenerating, setImageGenerating] = useState(false);
 
-  const modeInfo: Record<string, { label: string; icon: string; gradient: string }> = {
-    novel: { label: '完整小说', icon: '📖', gradient: 'var(--gradient-primary)' },
-    first_person: { label: '第一人称漫剧', icon: '🎭', gradient: 'var(--gradient-warm)' },
-    third_person: { label: '第三人称动画', icon: '🎬', gradient: 'var(--gradient-purple)' },
+  const load = useCallback(async () => {
+    try { setStories(await invoke<any[]>('list_stories')); } catch (e) { console.error(e); }
+    // 检测是否有待加载的故事ID
+    const pendingId = localStorage.getItem('pending_storyboard');
+    if (pendingId) {
+      localStorage.removeItem('pending_storyboard');
+      setTimeout(() => loadScenes(pendingId), 100);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const loadScenes = async (storyId: string) => {
+    setSelectedStory(storyId);
+    setShowChars(false);
+    setSmartProgress(0);
+    try {
+      const story = await invoke<any>('get_story', { id: storyId });
+      // 加载角色
+      try { setCharacters(await invoke<any[]>('list_characters')); } catch(e) {}
+      if (story.scenes && story.scenes.length > 0) {
+        setScenes(story.scenes);
+      } else {
+        const autoScenes = generateAutoScenes(story);
+        setScenes(autoScenes);
+        await invoke('save_story_scenes', { storyId, scenes: autoScenes });
+      }
+    } catch (e) { console.error(e); }
   };
 
-  return (
-    <div className="view projects-view">
-      <div className="projects-header">
-        <h2>📚 所有故事</h2>
-        <span className="total-count">{stories.length} 个故事</span>
-      </div>
-      <div className="search-bar"><input placeholder="搜索故事..." value={search} onChange={e => setSearch(e.target.value)} /></div>
-      <div className="project-list">
-        {filtered.map(s => {
-          const mi = modeInfo[s.mode] || modeInfo.novel;
-          return (
-            <div key={s.id} className="project-card glass" onClick={() => open(s.id)}>
-              <div className="project-card-top">
-                <span className="project-mode-tag" style={{ background: mi.gradient }}>{mi.icon} {mi.label}</span>
-                <button className="tiny-btn del" onClick={e => { e.stopPropagation(); del(s.id); }}>✕</button>
-              </div>
-              <h3>{s.title}</h3>
-              {s.author && <span className="project-author">{s.author}</span>}
-              <p className="project-desc">{s.content?.slice(0, 150)}...</p>
-              <div className="project-meta">
-                <span>{(s.content?.length || 0)} 字</span>
-                <span>{s.characters?.length || 0} 角色</span>
-                <span>{new Date(s.created_at).toLocaleDateString('zh-CN')}</span>
-              </div>
+  const generateAutoScenes = (story: any) => {
+    const paragraphs = story.content?.split(/\n\n+|。|！|？/).filter((p: string) => p.trim().length > 20) || [];
+    return paragraphs.slice(0, 30).map((p: string, i: number) => ({
+      id: crypto.randomUUID(),
+      scene_number: i + 1,
+      chapter: 1,
+      title: `场景 ${i + 1}`,
+      content: p.trim(),
+      prompt: p.trim().slice(0, 200),
+      original_prompt: p.trim().slice(0, 200),
+      characters: story.characters?.map((c: any) => c.name) || [],
+      narrator_text: null,
+      dialogue: [],
+      style: null,
+      image_path: null,
+      subtitles: null,
+      subtitles_formatted: null,
+      status: 'Pending',
+    }));
+  };
+
+  const updateScene = async (sceneId: string, field: string, value: any) => {
+    const updated = scenes.map(s => s.id === sceneId ? { ...s, [field]: value } : s);
+    setScenes(updated);
+    if (selectedStory) {
+      await invoke('save_story_scenes', { storyId: selectedStory, scenes: updated });
+    }
+  };
+
+  const generateAll = async () => {
+    if (!selectedStory) return;
+    setGenerating(true);
+    const pendingIds = scenes.filter(s => s.status !== 'Done').map(s => s.id);
+    for (const sceneId of pendingIds) {
+      await updateScene(sceneId, 'status', 'Generating');
+      try {
+        // 暂时模拟生图
+        await new Promise(r => setTimeout(r, 500));
+        await updateScene(sceneId, 'status', 'Done');
+        await updateScene(sceneId, 'image_path', '/tmp/mock_image.png');
+      } catch (e) {
+        await updateScene(sceneId, 'status', 'Failed');
+      }
+    }
+    setGenerating(false);
+  };
+
+  const selectedStories = selectedStory
+    ? stories.filter(s => s.id === selectedStory)
+    : [];
+
+  if (selectedStory && selectedStories.length > 0) {
+    const story = selectedStories[0];
+    return (
+      <div className="view storyboard-detail-view">
+        <div className="storyboard-detail-header">
+          <button className="back-btn" onClick={() => setSelectedStory(null)}>← 返回</button>
+          <h2>{story.title}</h2>
+          <div className="storyboard-header-actions">
+            <button className="secondary-btn" onClick={() => setShowChars(!showChars)}>👤 {showChars ? '关闭角色' : '角色'}</button>
+            <select value={models} onChange={e => setModels(e.target.value)} style={{ width: 120 }}>
+              <option value="jimeng">即梦</option>
+              <option value="midjourney">Midjourney</option>
+              <option value="sd">Stable Diffusion</option>
+              <option value="flux">Flux</option>
+            </select>
+            <button className="primary-btn" onClick={async () => {
+              if (smartRunning) return;
+              setSmartRunning(true); setSmartProgress(0);
+              try {
+                // 获取 DeepSeek API Key
+                const keys = await invoke<Array<[string, string]>>('list_api_keys');
+                const deepseekKey = keys.find(([p]) => p === 'deepseek')?.[1] || keys.find(([p]) => p === 'openai')?.[1] || '';
+                if (!deepseekKey) {
+                  (window as any).__showToast?.('请先在设置中配置 DeepSeek API Key');
+                  setSmartRunning(false); return;
+                }
+                const allContent = scenes.map(s => s.content).join('\n');
+                const result = await invoke<string>('smart_storyboard', {
+                  apiKey: deepseekKey,
+                  content: allContent.slice(0, 8000),
+                });
+                // 解析 JSON
+                const parsed = JSON.parse(result);
+                if (Array.isArray(parsed)) {
+                  const updated = scenes.map((s, i) => ({
+                    ...s,
+                    subtitle: parsed[i]?.subtitle || s.content,
+                    prompt: parsed[i]?.prompt || s.prompt,
+                    characters: parsed[i]?.characters || s.characters,
+                  }));
+                  setScenes(updated);
+                  if (selectedStory) await invoke('save_story_scenes', { storyId: selectedStory, scenes: updated });
+                  setSmartProgress(100);
+                  (window as any).__showToast?.(`智能分镜完成: ${parsed.length} 个场景`);
+                }
+              } catch(e: any) {
+                (window as any).__showToast?.('智能分镜失败: ' + String(e).slice(0, 60));
+              }
+              setSmartRunning(false);
+            }} disabled={smartRunning}>🧠 智能分镜</button>
+            <div className="smart-progress-wrap">
+              {smartRunning && <div className="smart-progress-bar"><div className="smart-progress-fill" style={{ width: `${smartProgress}%` }} /></div>}
+              {smartRunning && <span className="smart-progress-text">{smartProgress}%</span>}
             </div>
-          );
-        })}
-        {filtered.length === 0 && <p className="empty-hint">还没有故事</p>}
+            <button className="save-btn" onClick={async () => {
+              if (!selectedStory) return;
+              setImageGenerating(true);
+              const pendingIds = scenes.filter(s => s.status !== 'Done').map(s => s.id);
+              for (const sceneId of pendingIds) {
+                await updateScene(sceneId, 'status', 'Generating');
+                try {
+                  await new Promise(r => setTimeout(r, 500));
+                  await updateScene(sceneId, 'status', 'Done');
+                  await updateScene(sceneId, 'image_path', '/tmp/mock.png');
+                } catch (e) { await updateScene(sceneId, 'status', 'Failed'); }
+              }
+              setImageGenerating(false);
+              (window as any).__showToast?.('生图完成');
+            }} disabled={imageGenerating}>{imageGenerating ? '⏳ 生图中...' : '🎨 生图'}</button>
+          </div>
+        </div>
+        {showChars && (
+          <div className="storyboard-chars-bar glass">
+            {characters.map((c: any, i: number) => (
+              <span key={i} className="storyboard-char-chip" style={{ borderColor: c.color || '#555' }}>
+                {c.name}
+                {c.voice && <span className="chip-voice">🎤</span>}
+              </span>
+            ))}
+            {characters.length === 0 && <span className="dim">暂无角色，前往角色管理添加</span>}
+          </div>
+        )}
+        <div className="storyboard-table-wrap glass">
+          <table className="storyboard-table">
+            <thead>
+              <tr>
+                <th style={{ width: 40 }}>#</th>
+                <th style={{ width: 120 }}>字幕</th>
+                <th style={{ width: 100 }}>角色</th>
+                <th style={{ width: 200 }}>提示词</th>
+                <th style={{ width: 80 }}>图片</th>
+                <th style={{ width: 80 }}>状态</th>
+                <th style={{ width: 80 }}>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scenes.map((scene, i) => (
+                <tr key={scene.id} className={scene.status === 'Generating' ? 'row-generating' : ''}>
+                  <td className="cell-center">{scene.scene_number}</td>
+                  <td>
+                    {editingScene === scene.id
+                      ? <input className="inline-input" value={scene.content} onChange={e => updateScene(scene.id, 'content', e.target.value)} onBlur={() => setEditingScene(null)} autoFocus />
+                      : <span onClick={() => setEditingScene(scene.id)} className="editable-cell">{scene.content?.slice(0, 30)}...</span>
+                    }
+                  </td>
+                  <td>
+                    <div className="scene-chars">
+                      {scene.characters?.slice(0, 2).map((c: string, ci: number) => (
+                        <span key={ci} className="scene-char-tag">{c}</span>
+                      ))}
+                      {scene.characters?.length > 2 && <span className="scene-char-more">+{scene.characters.length - 2}</span>}
+                    </div>
+                  </td>
+                  <td className="desc-cell">{scene.prompt?.slice(0, 40)}...</td>
+                  <td className="cell-center">
+                    {scene.image_path
+                      ? <span className="scene-image-preview">🖼</span>
+                      : <span className="dim">—</span>
+                    }
+                  </td>
+                  <td className="cell-center">
+                    {scene.status === 'Pending' && <span className="status-tag status-pending">待生图</span>}
+                    {scene.status === 'Generating' && <span className="status-tag status-generating">⏳ 生成中</span>}
+                    {scene.status === 'Done' && <span className="status-tag status-done">✅ 完成</span>}
+                    {scene.status === 'Failed' && <span className="status-tag status-failed">❌ 失败</span>}
+                  </td>
+                  <td className="cell-center">
+                    <div className="table-actions">
+                      <button className="tiny-btn" title="重新生图" onClick={() => updateScene(scene.id, 'status', 'Pending')}>🔄</button>
+                      <button className="tiny-btn del" title="删除" onClick={() => setScenes(scenes.filter(s => s.id !== scene.id))}>✕</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="storyboard-summary">
+          <span>共 {scenes.length} 个场景</span>
+          <span>已完成 {scenes.filter(s => s.status === 'Done').length}</span>
+          <span>待生图 {scenes.filter(s => s.status === 'Pending').length}</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="view storyboard-view">
+      <h2>🎬 分镜管理</h2>
+      <p className="home-desc">选择一个故事，进入它的分镜编辑界面</p>
+      <div className="story-list">
+        {stories.map(s => (
+          <div key={s.id} className="story-card glass" onClick={() => loadScenes(s.id)}>
+            <div className="story-card-header">
+              <h4>{s.title}</h4>
+              <span className="story-card-count">{s.scenes?.length || 0} 场景</span>
+            </div>
+            <p className="story-card-desc">{s.content?.slice(0, 100)}...</p>
+            <div className="story-card-footer">
+              <span>{new Date(s.created_at).toLocaleDateString('zh-CN')}</span>
+            </div>
+          </div>
+        ))}
+        {stories.length === 0 && <p className="empty-hint">还没有故事，先去创建故事</p>}
+      </div>
+    </div>
+  );
+}
+
+// ─── 导出 ───
+function ExportView() {
+  const [stories, setStories] = useState<any[]>([]);
+  const [selectedStory, setSelectedStory] = useState<string | null>(null);
+  const [scenes, setScenes] = useState<any[]>([]);
+  const [exporting, setExporting] = useState(false);
+
+  const load = useCallback(async () => { try { setStories(await invoke<any[]>('list_stories')); } catch (e) { console.error(e); } }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const loadScenes = async (id: string) => {
+    setSelectedStory(id);
+    try {
+      const story = await invoke<any>('get_story', { id });
+      setScenes(story.scenes || []);
+    } catch (e) { console.error(e); }
+  };
+
+  const handleExport = async () => {
+    if (!selectedStory) return;
+    setExporting(true);
+    try {
+      const result = await invoke<string>('export_storyboard', {
+        storyId: selectedStory,
+        scenes: scenes.filter(s => s.status === 'Done')
+      });
+      (window as any).__showToast?.('导出完成');
+    } catch (e: any) {
+      (window as any).__showToast?.('导出失败: ' + e);
+    }
+    setExporting(false);
+  };
+
+  if (selectedStory) {
+    const done = scenes.filter(s => s.status === 'Done').length;
+    return (
+      <div className="view export-view">
+        <button className="back-btn" onClick={() => setSelectedStory(null)}>← 返回</button>
+        <h2>📤 导出</h2>
+        <div className="export-info glass">
+          <p>故事ID: {selectedStory.slice(0, 8)}</p>
+          <p>总场景: {scenes.length}</p>
+          <p>已完成: {done}</p>
+          <p>未完成: {scenes.length - done}</p>
+        </div>
+        <button className="primary-btn" onClick={handleExport} disabled={exporting || done === 0}>
+          {exporting ? '⏳ 导出中...' : '📤 导出视频'}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="view export-view">
+      <h2>📤 导出</h2>
+      <p className="home-desc">选择故事，导出分镜为视频</p>
+      <div className="story-list">
+        {stories.map(s => (
+          <div key={s.id} className="story-card glass" onClick={() => loadScenes(s.id)}>
+            <h4>{s.title}</h4>
+            <p className="story-card-desc">场景: {s.scenes?.length || 0}</p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -599,6 +857,7 @@ function SettingsView() {
     { id: 'jimeng', label: '即梦' }, { id: 'midjourney', label: 'Midjourney' },
     { id: 'sd', label: 'Stable Diffusion' }, { id: 'flux', label: 'Flux' },
     { id: 'doubao', label: '豆包' }, { id: 'dalle', label: 'DALL-E 3' },
+    { id: 'deepseek', label: 'DeepSeek (智能分镜)' },
   ];
 
   return (

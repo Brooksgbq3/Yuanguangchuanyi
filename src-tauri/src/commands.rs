@@ -372,3 +372,58 @@ pub fn update_scene(state: State<'_, AppState>, story_id: String, scene: Scene) 
     }
     Ok(())
 }
+
+
+/// 导出分镜视频
+#[tauri::command]
+pub fn export_storyboard(story_id: String, scenes: Vec<Scene>) -> Result<String, String> {
+    use std::io::Write;
+    let output = format!("/tmp/storyboard_{}.mp4", &story_id[..8]);
+    let work_dir = format!("/tmp/storyboard_{}_export", &story_id[..8]);
+    std::fs::create_dir_all(&work_dir).ok();
+    let mut concat_lines = Vec::new();
+    for (i, scene) in scenes.iter().enumerate() {
+        let img_path = scene.image_path.as_deref().unwrap_or("/tmp/placeholder.png");
+        let duration = std::cmp::max(2, scene.subtitles.as_ref().map(|s| s.len() as f32 * 0.1).unwrap_or(3.0) as u32);
+        let dest = format!("{}/{:04}.png", work_dir, i + 1);
+        let _ = std::fs::copy(img_path, &dest);
+        concat_lines.push(format!("file '{}'\nduration {}", dest, duration));
+    }
+    if concat_lines.is_empty() { return Err("没有已完成的分镜".to_string()); }
+    let list_path = format!("{}/list.txt", work_dir);
+    let mut f = std::fs::File::create(&list_path).map_err(|e| e.to_string())?;
+    f.write_all(concat_lines.join("\n").as_bytes()).map_err(|e| e.to_string())?;
+    f.flush().ok();
+    let status = std::process::Command::new("ffmpeg")
+        .args(["-y", "-f", "concat", "-safe", "0", "-i", &list_path, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "15", &output])
+        .output().map_err(|e| format!("ffmpeg 失败: {}", e))?;
+    if !status.status.success() {
+        return Err(format!("合成失败: {}", String::from_utf8_lossy(&status.stderr)));
+    }
+    std::process::Command::new("open").arg(&output).spawn().ok();
+    Ok(output)
+}
+
+
+/// 智能分镜 — 调用 DeepSeek API
+#[tauri::command]
+pub async fn smart_storyboard(api_key: String, content: String) -> Result<String, String> {
+    let prompt = format!(
+        "你是一个专业的漫画分镜师。请分析以下故事内容，按场景拆分，每个场景输出JSON格式：\n[\n  {{\"scene_number\": 1, \"subtitle\": \"场景字幕文本\", \"characters\": [\"角色名\"], \"prompt\": \"英文生图提示词\"}},\n  ...\n]\n要求：每个场景200字内，生图提示词用英文。\n只输出JSON数组。\n\n故事内容：\n{}", content
+    );
+    let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(60)).build().map_err(|e| format!("创建客户端失败: {}", e))?;
+    let resp = client.post("https://api.deepseek.com/v1/chat/completions")
+        .header("Authorization", format!("Bearer {}", api_key))
+        .header("Content-Type", "application/json")
+        .json(&serde_json::json!({
+            "model": "deepseek-chat",
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.7,
+            "max_tokens": 4096,
+        }))
+        .send().await.map_err(|e| format!("API请求失败: {}", e))?;
+    let result: serde_json::Value = resp.json().await.map_err(|e| format!("解析失败: {}", e))?;
+    let text = result["choices"][0]["message"]["content"].as_str().unwrap_or("").to_string();
+    let cleaned = text.trim().trim_start_matches("```json").trim_start_matches("```").trim_end_matches("```").trim();
+    Ok(cleaned.to_string())
+}
