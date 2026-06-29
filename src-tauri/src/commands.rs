@@ -229,12 +229,7 @@ pub fn clean_expired_trash(state: State<'_, AppState>) -> Result<u32, String> {
 
 #[tauri::command]
 pub fn list_style_presets() -> Result<Vec<StylePreset>, String> {
-    Ok(vec![
-        StylePreset { name: "都市甜美".to_string(), description: Some("动漫风格，适合都市题材".to_string()), model: "midjourney".to_string(), prompt_suffix: "--sref ... --ar 4:3 --style raw".to_string(), style_prompt: "动漫风格，完美的细节".to_string(), preview_image: None },
-        StylePreset { name: "日本校园".to_string(), description: Some("日本漫画风格".to_string()), model: "midjourney".to_string(), prompt_suffix: "--ar 1:1 --style raw".to_string(), style_prompt: "日本漫画风格".to_string(), preview_image: None },
-        StylePreset { name: "清新校园".to_string(), description: Some("插画风格".to_string()), model: "flux".to_string(), prompt_suffix: "".to_string(), style_prompt: "插画风格".to_string(), preview_image: None },
-        StylePreset { name: "可爱风格".to_string(), description: Some("Q版可爱风格".to_string()), model: "midjourney".to_string(), prompt_suffix: "--ar 4:3 --stylize 200".to_string(), style_prompt: "可爱风格".to_string(), preview_image: None },
-    ])
+    Ok(crate::api::storyboard::load_style_presets())
 }
 
 // ─── AI 生成 ───
