@@ -1,0 +1,11 @@
+package.json
+tsconfig.json
+vite.config.ts
+index.html
+src-tauri/
+node_modules/
+dist/
+.DS_Store
+node_modules/
+src-tauri/target/
+dist/
