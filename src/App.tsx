@@ -298,6 +298,7 @@ function StoryView() {
 function CharactersView() {
   const [characters, setCharacters] = useState<any[]>([]);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState(''); const [desc, setDesc] = useState('');
   const [category, setCategory] = useState('配角'); const [voice, setVoice] = useState('');
   const [color, setColor] = useState('#0078d7');
@@ -313,17 +314,30 @@ function CharactersView() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const addCharacter = async () => {
+  const resetForm = () => {
+    setName(''); setDesc(''); setCategory('配角'); setVoice('');
+    setColor('#0078d7'); setSpeed(1.0); setPitch(0);
+    setEmotion('default'); setEmotionIntensity(50);
+    setEditingId(null); setShowAdd(false);
+  };
+
+  const openEdit = (c: any) => {
+    setName(c.name); setDesc(c.description); setCategory(c.category);
+    setVoice(c.voice || ''); setColor(c.color || '#0078d7');
+    setEditingId(c.id); setShowAdd(true);
+  };
+
+  const save = async () => {
     if (!name.trim() || !desc.trim()) return;
     try {
       await invoke('save_character', {
         character: {
-          id: crypto.randomUUID(), name: name.trim(), description: desc.trim(),
+          id: editingId || crypto.randomUUID(), name: name.trim(), description: desc.trim(),
           category, voice: voice.trim() || null, image_path: null,
           color: color, created_at: new Date().toISOString(),
         }
       });
-      setName(''); setDesc(''); setShowAdd(false); load();
+      resetForm(); load();
     } catch (e) { alert('失败: ' + e); }
   };
 
@@ -336,25 +350,18 @@ function CharactersView() {
     setPlaying(true);
     try {
       await invoke<string>('tts_preview', { voice, text: testText.trim(), speed, pitch });
-      // 等大约音频时长后恢复
-      const dur = Math.max(2000, testText.length * 100);
-      setTimeout(() => setPlaying(false), dur);
-    } catch (e) {
-      console.error('试音失败:', e);
-      setPlaying(false);
-    }
+      setTimeout(() => setPlaying(false), Math.max(2000, testText.length * 100));
+    } catch (e) { console.error('试音失败:', e); setPlaying(false); }
   };
 
   const categories = ['主角', '配角', '反派', '女主', '男主', '萌娃', '兽人', '系统', '老人', '其他'];
   const voiceOptions = [
-    // 中文男声
     { id: 'zh-CN-YunxiNeural', label: '云希（男·阳光）' },
     { id: 'zh-CN-YunyangNeural', label: '云扬（男·沉稳）' },
     { id: 'zh-CN-YunjianNeural', label: '云健（男·激昂）' },
     { id: 'zh-CN-YunxiaNeural', label: '云夏（男·可爱）' },
     { id: 'zh-HK-WanLungNeural', label: '云龙（粤语男）' },
     { id: 'zh-TW-YunJheNeural', label: '云哲（台语男）' },
-    // 中文女声
     { id: 'zh-CN-XiaoxiaoNeural', label: '晓晓（女·温柔）' },
     { id: 'zh-CN-XiaoyiNeural', label: '晓伊（女·活泼）' },
     { id: 'zh-CN-liaoning-XiaobeiNeural', label: '晓北（东北话女）' },
@@ -369,13 +376,14 @@ function CharactersView() {
     <div className="view characters-view">
       <div className="characters-header">
         <h2>角色管理</h2>
-        <button className="primary-btn" onClick={() => setShowAdd(true)}>➕ 添加角色</button>
+        <button className="primary-btn" onClick={() => resetForm()}>➕ 添加角色</button>
       </div>
+
       {showAdd && (
         <div className="add-character-panel glass">
-          <h3>新建角色</h3>
+          <h3>{editingId ? '编辑角色' : '新建角色'}</h3>
           <div className="import-field"><label>角色名</label><input value={name} onChange={e => setName(e.target.value)} placeholder="如：林北、小红..." /></div>
-          <div className="import-field"><label>外貌描述</label><textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="用于 AI 生图时的外貌/服装/气质描述..." rows={3} /></div>
+          <div className="import-field"><label>外貌/性格描述</label><textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="用于 AI 生图时的外貌/服装/气质描述..." rows={3} /></div>
           <div className="char-form-row">
             <div className="char-field">
               <label>分类</label>
@@ -438,31 +446,51 @@ function CharactersView() {
             )}
           </div>
           <div className="import-actions">
-            <button className="primary-btn" onClick={addCharacter} disabled={!name.trim() || !desc.trim()}>✨ 添加</button>
-            <button className="secondary-btn" onClick={() => setShowAdd(false)}>取消</button>
+            <button className="primary-btn" onClick={save} disabled={!name.trim() || !desc.trim()}>{editingId ? '💾 保存' : '✨ 添加'}</button>
+            <button className="secondary-btn" onClick={resetForm}>取消</button>
           </div>
         </div>
       )}
-      <div className="characters-grid">
-        {characters.map((c, i) => (
-          <div key={i} className="character-card glass" style={{ borderLeft: `3px solid ${c.color || '#555'}` }}>
-            <div className="char-avatar" style={{ background: c.color ? `${c.color}22` : 'transparent', borderRadius: 12 }}>{c.category === '主角' ? '⭐' : '👤'}</div>
-            <div className="char-info">
-              <span className="char-name">{c.name}</span>
-              <span className="char-category">{c.category}</span>
-              {c.voice && <span className="char-voice">🎤 {voiceOptions.find(v => v.id === c.voice)?.label || c.voice}</span>}
-              <p className="char-desc">{c.description}</p>
-            </div>
-            <div className="char-card-actions">
-              {c.voice && <button className="tiny-btn" title="试音" onClick={async (e) => {
-                e.stopPropagation();
-                try { await invoke<string>('tts_preview', { voice: c.voice, text: `你好，我是${c.name}`, speed: 1.0, pitch: 0 }); } catch(e) {}
-              }}>▶</button>}
-              <button className="tiny-btn del" onClick={() => deleteCharacter(c.id)}>✕</button>
-            </div>
-          </div>
-        ))}
-        {characters.length === 0 && <p className="empty-hint">暂无角色，添加一个吧</p>}
+
+      <div className="characters-table-wrap glass">
+        <table className="characters-table">
+          <thead>
+            <tr>
+              <th style={{ width: 40 }}></th>
+              <th>角色名</th>
+              <th>分类</th>
+              <th>外貌描述</th>
+              <th>配音</th>
+              <th style={{ width: 100 }}>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {characters.map((c, i) => (
+              <tr key={c.id}>
+                <td><span className="table-avatar" style={{ background: c.color || '#555' }}>{c.category === '主角' ? '⭐' : '👤'}</span></td>
+                <td><strong>{c.name}</strong></td>
+                <td><span className="char-category">{c.category}</span></td>
+                <td className="desc-cell">{c.description?.slice(0, 60)}{c.description?.length > 60 ? '...' : ''}</td>
+                <td>{c.voice ? <span className="char-voice">🎤 {voiceOptions.find(v => v.id === c.voice)?.label || c.voice}</span> : <span className="dim">—</span>}</td>
+                <td>
+                  <div className="table-actions">
+                    {c.voice && <button className="tiny-btn" title="试音" onClick={async (e) => {
+                      const btn = e.currentTarget;
+                      btn.textContent = '⏸';
+                      btn.style.opacity = '0.6';
+                      try { await invoke<string>('tts_preview', { voice: c.voice, text: `你好，我是${c.name}`, speed: 1.0, pitch: 0 }); }
+                      catch(e) {}
+                      setTimeout(() => { btn.textContent = '▶'; btn.style.opacity = '1'; }, 2000);
+                    }}>▶</button>}
+                    <button className="tiny-btn" title="编辑" onClick={() => openEdit(c)}>✏</button>
+                    <button className="tiny-btn del" title="删除" onClick={() => deleteCharacter(c.id)}>✕</button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {characters.length === 0 && <p className="empty-hint" style={{ padding: 40 }}>暂无角色，点击"添加角色"创建</p>}
       </div>
     </div>
   );

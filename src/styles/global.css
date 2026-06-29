@@ -149,7 +149,7 @@ html, body, #root {
   font-size: var(--font-base);
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.15s, background 0.15s, border-color 0.15s, transform 0.2s, box-shadow 0.2s;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -288,7 +288,7 @@ html, body, #root {
   font-size: var(--font-md);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.15s, background 0.15s, border-color 0.15s, transform 0.2s, box-shadow 0.2s;
 }
 
 .primary-btn {
@@ -347,7 +347,7 @@ html, body, #root {
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.2s, border-color 0.2s, transform 0.3s, box-shadow 0.3s;
   animation: cardIn 0.5s ease backwards;
 }
 
@@ -484,7 +484,7 @@ html, body, #root {
   resize: vertical;
   font-family: inherit;
   line-height: 1.6;
-  transition: all 0.2s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 
 .prompt-input:focus {
@@ -518,7 +518,7 @@ input[type="color"],
   padding: 10px 14px;
   color: var(--text);
   font-size: var(--font-base);
-  transition: all 0.2s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 select:not(.model-select):hover, 
 input:hover,
@@ -538,9 +538,18 @@ select:not(.model-select) {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center;
   padding-right: 36px; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+select:not(.model-select):hover {
+  border-color: var(--border-light);
 }
 select:not(.model-select) option { background: #222; color: var(--text); }
 select:not(.model-select):focus option:checked { background: var(--accent); color: white; }
+
+/* 只有 hover/focus 时过渡，不 pollute 所有属性 */
+select, input[type="text"], input[type="password"] {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
 
 .generate-btn {
   background: var(--gradient-primary);
@@ -551,7 +560,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
   font-size: var(--font-lg);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.15s, background 0.15s, border-color 0.15s, transform 0.2s, box-shadow 0.2s;
   letter-spacing: 1px;
   position: relative;
   overflow: hidden;
@@ -640,7 +649,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
   border-radius: var(--radius-md);
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.15s, border-color 0.15s, transform 0.25s, box-shadow 0.25s;
   animation: cardIn 0.4s ease backwards;
 }
 
@@ -742,7 +751,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
   cursor: pointer;
   font-size: var(--font-base);
   font-weight: 500;
-  transition: all 0.2s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 
 .new-project button:hover {
@@ -760,7 +769,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
   padding: 20px;
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.15s, border-color 0.15s, transform 0.25s, box-shadow 0.25s;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -852,7 +861,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
   cursor: pointer;
   font-weight: 500;
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 
 .save-btn:hover {
@@ -933,7 +942,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .story-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
 .story-card {
   padding: 20px; border-radius: var(--radius-lg); cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  transition: color 0.15s, border-color 0.15s, transform 0.25s, box-shadow 0.25s;
 }
 .story-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .story-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
@@ -952,7 +961,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .story-editor-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .story-editor-header h2 { font-size: var(--font-xl); font-weight: 700; flex: 1; }
 .story-char-count { font-size: var(--font-sm); color: var(--text-dim); }
-.back-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-base); transition: all 0.15s; }
+.back-btn { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-base); transition: color 0.12s, background 0.12s, border-color 0.12s; }
 .back-btn:hover { background: var(--bg-hover); color: var(--text); }
 
 .story-editor-body { display: flex; gap: 20px; flex: 1; overflow: hidden; }
@@ -970,7 +979,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .character-list { display: flex; flex-direction: column; gap: 10px; }
 .character-card {
   display: flex; gap: 12px; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--border);
-  border-radius: var(--radius-md); transition: all 0.2s;
+  border-radius: var(--radius-md); transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 .character-card:hover { border-color: var(--accent); }
 .char-avatar { font-size: 24px; width: 36px; text-align: center; }
@@ -986,7 +995,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .trash-list { display: flex; flex-direction: column; gap: 10px; max-width: 700px; }
 .trash-card {
   display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: var(--radius-md);
-  transition: all 0.2s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 .trash-card:hover { border-color: var(--warning); }
 .trash-icon { font-size: 24px; }
@@ -995,7 +1004,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .trash-type { font-size: 10px; color: var(--warning); background: rgba(250,173,20,0.1); padding: 1px 8px; border-radius: 8px; margin-right: 8px; }
 .trash-date, .trash-expires { font-size: 10px; color: var(--text-disabled); margin-right: 10px; }
 .trash-actions { display: flex; gap: 8px; }
-.delete-btn { background: transparent; border: 1px solid rgba(255,77,79,0.3); color: var(--error); padding: 6px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-sm); transition: all 0.15s; }
+.delete-btn { background: transparent; border: 1px solid rgba(255,77,79,0.3); color: var(--error); padding: 6px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-sm); transition: color 0.12s, background 0.12s, border-color 0.12s; }
 .delete-btn:hover { background: rgba(255,77,79,0.1); border-color: var(--error); }
 
 /* ===== 角色管理 ===== */
@@ -1016,7 +1025,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 }
 .characters-grid .character-card {
   display: flex; gap: 14px; padding: 16px; border-radius: var(--radius-md);
-  transition: all 0.2s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 .characters-grid .character-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .characters-grid .char-avatar { font-size: 28px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -1030,7 +1039,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .mode-options { display: flex; gap: 10px; }
 .mode-option {
   flex: 1; padding: 14px 12px; border: 1px solid var(--border); border-radius: var(--radius-md);
-  cursor: pointer; text-align: center; transition: all 0.2s; background: rgba(0,0,0,0.2);
+  cursor: pointer; text-align: center; transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s; background: rgba(0,0,0,0.2);
   display: flex; flex-direction: column; gap: 4px; align-items: center;
 }
 .mode-option:hover { border-color: var(--border-light); background: var(--bg-hover); }
@@ -1059,7 +1068,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 
 /* 角色卡片操作按钮 */
 .char-card-actions { display: flex; flex-direction: column; gap: 4px; align-items: center; }
-.tiny-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; padding: 0; }
+.tiny-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: color 0.12s, background 0.12s, border-color 0.12s; padding: 0; }
 .tiny-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-light); }
 .tiny-btn.del:hover { background: rgba(255,77,79,0.1); border-color: var(--error); color: var(--error); }
 
@@ -1067,7 +1076,7 @@ select:not(.model-select):focus option:checked { background: var(--accent); colo
 .voice-test-row { display: flex; gap: 8px; }
 .voice-test-input { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text); font-size: var(--font-sm); }
 .voice-test-input:focus { outline: none; border-color: var(--border-focus); }
-.test-voice-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--gradient-primary); color: white; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+.test-voice-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--gradient-primary); color: white; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: color 0.12s, background 0.12s, border-color 0.12s; flex-shrink: 0; }
 .test-voice-btn:hover { transform: scale(1.1); box-shadow: 0 0 12px var(--accent-glow); }
 
 /* ===== 配音面板 ===== */
@@ -1144,7 +1153,7 @@ input[type="range"]:focus {
 .mode-btn {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 20px 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border);
-  border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; color: var(--text); font: inherit;
+  border-radius: var(--radius-md); cursor: pointer; transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s; color: var(--text); font: inherit;
 }
 .mode-btn:hover { border-color: var(--border-light); background: rgba(0,0,0,0.3); }
 .mode-btn.active { border-color: var(--accent); background: var(--accent-soft); }
@@ -1158,7 +1167,7 @@ input[type="range"]:focus {
 .projects-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 .projects-header h2 { font-size: var(--font-title); font-weight: 700; }
 .total-count { font-size: var(--font-sm); color: var(--text-dim); }
-.project-card { padding: 20px; border-radius: var(--radius-lg); cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 8px; }
+.project-card { padding: 20px; border-radius: var(--radius-lg); cursor: pointer; transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s; display: flex; flex-direction: column; gap: 8px; }
 .project-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .project-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .project-mode-tag { font-size: 10px; color: white; padding: 2px 10px; border-radius: 10px; white-space: nowrap; }
@@ -1166,6 +1175,56 @@ input[type="range"]:focus {
 .project-author { font-size: var(--font-sm); color: var(--text-dim); }
 .project-desc { font-size: var(--font-sm); color: var(--text-disabled); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .project-meta { display: flex; gap: 16px; font-size: 10px; color: var(--text-dim); padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* ===== 角色表格 ===== */
+.characters-table-wrap {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-top: 16px;
+}
+.characters-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-base);
+}
+.characters-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: var(--font-sm);
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,0.15);
+}
+.characters-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+.characters-table tbody tr {
+  transition: background 0.15s;
+}
+.characters-table tbody tr:hover {
+  background: rgba(255,255,255,0.03);
+}
+.table-avatar {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.desc-cell {
+  color: var(--text-dim);
+  font-size: var(--font-sm);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dim { color: var(--text-disabled); }
+.table-actions { display: flex; gap: 4px; }
 
 /* ===== 滚动条 ===== */
 .main-content::-webkit-scrollbar, .create-main::-webkit-scrollbar { width: 6px; }

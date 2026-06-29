@@ -266,32 +266,61 @@ pub async fn batch_generate_storyboard(state: State<'_, AppState>, frames: Vec<S
 }
 
 /// TTS 试音
+/// TTS 试音 — 直接 HTTP 调用微软 TTS API
 #[tauri::command]
 pub async fn tts_preview(voice: String, text: String, speed: Option<f32>, pitch: Option<i32>) -> Result<String, String> {
-    let edge_tts = match std::process::Command::new("edge-tts").arg("--list-voices").arg("--voice").arg(&voice).output() {
-        Ok(_) => "edge-tts".to_string(),
-        Err(_) => {
-            // 尝试完整路径
-            let paths = vec!["/opt/homebrew/bin/edge-tts", "/usr/local/bin/edge-tts", "/usr/bin/edge-tts"];
-            let mut found = String::new();
-            for p in paths {
-                if std::path::Path::new(p).exists() { found = p.to_string(); break; }
-            }
-            if found.is_empty() { return Err("未找到 edge-tts，请执行: pip install edge-tts".to_string()); }
-            found
-        }
-    };
-    let mut cmd = std::process::Command::new(&edge_tts);
-    cmd.arg("--voice").arg(&voice).arg("--text").arg(&text);
-    if let Some(s) = speed { cmd.arg("--rate").arg(&format!("{:+}%", ((s - 1.0) * 100.0) as i32)); }
-    if let Some(p) = pitch { cmd.arg("--pitch").arg(&format!("{:+}Hz", p)); }
+    let start = std::time::Instant::now();
+
+    // 微软 TTS 的 SSML 格式
+    let rate = speed.map(|s| format!("{:+}%", ((s - 1.0) * 100.0) as i32)).unwrap_or_default();
+    let pitch_str = pitch.map(|p| format!("{:+}Hz", p)).unwrap_or_default();
+
+    let ssml = format!(
+        r#"<speak version='1.0' xml:lang='zh-CN'>
+            <voice name='{}'>
+                <prosody rate='{}' pitch='{}'>{}</prosody>
+            </voice>
+        </speak>"#,
+        voice, rate, pitch_str, text
+    );
+
+    // 获取 token（简化版：使用 Edge 的免费接口）
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()
+        .map_err(|e| format!("创建 HTTP 客户端失败: {}", e))?;
+
+    // 第一步：获取 access token
+    let token_resp = client
+        .post("https://edge.microsoft.com/translate/auth")
+        .send()
+        .await
+        .map_err(|e| format!("获取 token 失败: {}", e))?;
+    let token = token_resp.text().await.map_err(|e| format!("读取 token 失败: {}", e))?;
+
+    eprintln!("获取 token: {:?}", start.elapsed());
+
+    // 第二步：调用 TTS
+    let url = format!("https://{}.tts.speech.microsoft.com/cognitiveservices/v1", voice.split('-').next().unwrap_or("zh-CN"));
+    let resp = client
+        .post(&url)
+        .header("Authorization", format!("Bearer {}", token))
+        .header("Content-Type", "application/ssml+xml")
+        .header("X-Microsoft-OutputFormat", "audio-16khz-32kbitrate-mono-mp3")
+        .body(ssml)
+        .send()
+        .await
+        .map_err(|e| format!("TTS 请求失败: {}", e))?;
+
+    eprintln!("TTS 响应: {:?}", start.elapsed());
+
+    let audio_bytes = resp.bytes().await.map_err(|e| format!("读取音频失败: {}", e))?;
+
     let out = format!("/tmp/tts_{}.mp3", std::time::UNIX_EPOCH.elapsed().unwrap().as_millis());
-    cmd.arg("--write-media").arg(&out);
-    let status = cmd.output().map_err(|e| format!("TTS 失败: {}", e))?;
-    if !status.status.success() {
-        let err = String::from_utf8_lossy(&status.stderr);
-        return Err(format!("TTS 错误: {}", err));
-    }
+    std::fs::write(&out, &audio_bytes).map_err(|e| format!("写入文件失败: {}", e))?;
+
+    eprintln!("总耗时: {:?}", start.elapsed());
+
     std::process::Command::new("open").arg(&out).spawn().ok();
     Ok(out)
 }
@@ -310,5 +339,36 @@ pub fn save_setting(state: State<'_, AppState>, key: String, value: String) -> R
     let mut data = load_state(&state);
     data.settings.insert(key, value);
     save_state(&state, &data);
+    Ok(())
+}
+
+// ─── 分镜管理 ───
+
+#[tauri::command]
+pub fn get_story_scenes(state: State<'_, AppState>, story_id: String) -> Result<Vec<Scene>, String> {
+    let data = load_state(&state);
+    let story = data.stories.iter().find(|s| s.id == story_id).ok_or_else(|| "故事不存在".to_string())?;
+    Ok(story.scenes.clone())
+}
+
+#[tauri::command]
+pub fn save_story_scenes(state: State<'_, AppState>, story_id: String, scenes: Vec<Scene>) -> Result<(), String> {
+    let mut data = load_state(&state);
+    if let Some(story) = data.stories.iter_mut().find(|s| s.id == story_id) {
+        story.scenes = scenes;
+        save_state(&state, &data);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn update_scene(state: State<'_, AppState>, story_id: String, scene: Scene) -> Result<(), String> {
+    let mut data = load_state(&state);
+    if let Some(story) = data.stories.iter_mut().find(|s| s.id == story_id) {
+        if let Some(s) = story.scenes.iter_mut().find(|s| s.id == scene.id) {
+            *s = scene;
+        }
+        save_state(&state, &data);
+    }
     Ok(())
 }

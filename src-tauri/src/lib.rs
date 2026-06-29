@@ -52,6 +52,9 @@ pub fn run() {
             commands::tts_preview,
             commands::get_setting,
             commands::save_setting,
+            commands::get_story_scenes,
+            commands::save_story_scenes,
+            commands::update_scene,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
