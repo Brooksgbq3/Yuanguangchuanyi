@@ -1069,6 +1069,7 @@ pub async fn sd_set_params(state: State<'_, AppState>, params: GenParams) -> Res
 
 /// Async generation via the Python server (non-blocking)
 /// Supports both sync (wait for result) and async (task_id + poll) modes
+/// Also supports style_name to apply preset style prompts
 #[tauri::command]
 pub async fn sd_generate(
     state: State<'_, AppState>,
@@ -1080,10 +1081,42 @@ pub async fn sd_generate(
     cfg_scale: Option<f64>,
     seed: Option<i64>,
     async_mode: Option<bool>,
+    style_name: Option<String>,
 ) -> Result<String, String> {
+    let mut final_prompt = prompt.clone();
+    let mut final_neg = negative_prompt.clone().unwrap_or_default();
+
+    // 如果指定了风格，从 mj_suffixes.json 读取 SD 适配的提示词
+    if let Some(ref style) = style_name {
+        let home = std::env::var("HOME").unwrap_or_default();
+        let path = format!("{}/Desktop/yuanguang-chuanyi/src-tauri/assets/mj_suffixes.json", home);
+        if let Ok(content) = std::fs::read_to_string(&path) {
+            if let Ok(json) = serde_json::from_str::<serde_json::Value>(&content) {
+                if let Some(suffixes) = json["suffixes"].as_object() {
+                    if let Some(style_data) = suffixes.get(style) {
+                        if let Some(prefix) = style_data["sd_prompt_prefix"].as_str() {
+                            if !prefix.is_empty() {
+                                final_prompt = format!("{} {}", prefix, prompt);
+                            }
+                        }
+                        if let Some(sd_neg) = style_data["sd_negative_prompt"].as_str() {
+                            if !sd_neg.is_empty() {
+                                if !final_neg.is_empty() {
+                                    final_neg = format!("{}, {}", final_neg, sd_neg);
+                                } else {
+                                    final_neg = sd_neg.to_string();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     let body = serde_json::json!({
-        "prompt": prompt,
-        "negative_prompt": negative_prompt,
+        "prompt": final_prompt,
+        "negative_prompt": if final_neg.is_empty() { None } else { Some(final_neg) },
         "steps": steps,
         "width": width,
         "height": height,

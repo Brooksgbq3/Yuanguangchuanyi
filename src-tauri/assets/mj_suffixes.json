@@ -4,32 +4,32 @@
         "都市甜美": {
             "版本": "niji 6",
             "风格提示词": "动漫风格，完美的细节，色彩鲜艳，最高的质量，超清晰画质，32K",
-            "MJ指令": "--sref https:\/\/s.mj.run\/-80J9ICoLCc https:\/\/s.mj.run\/y-hkeZ0uHWI https:\/\/s.mj.run\/Dr6Py1QS7jg --ar 4:3  --style raw --sw 100 --stylize 200",
+            "MJ指令": "--sref https://s.mj.run/-80J9ICoLCc https://s.mj.run/y-hkeZ0uHWI https://s.mj.run/Dr6Py1QS7jg --ar 4:3  --style raw --sw 100 --stylize 200",
             "绘图模型": "bzu",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "uitl\/image\/都市甜美.png"
+            "图片路径": "uitl/image/都市甜美.png"
         },
         "都市风格1206": {
             "版本": "niji 6",
             "风格提示词": " 动漫风格, 完美的构图，高质量的细节，模糊，明暗对照，8k分辨率 ",
-            "MJ指令": "--ar 4:3 --sref https:\/\/s.mj.run\/9Oxfad9Is1Q https:\/\/s.mj.run\/Qga3zt9-52A https:\/\/s.mj.run\/Kr4BkqzKXxQ https:\/\/s.mj.run\/14S6wAfB6dg https:\/\/s.mj.run\/V-EruQZtAIk --style raw --sw 100 --stylize 180",
+            "MJ指令": "--ar 4:3 --sref https://s.mj.run/9Oxfad9Is1Q https://s.mj.run/Qga3zt9-52A https://s.mj.run/Kr4BkqzKXxQ https://s.mj.run/14S6wAfB6dg https://s.mj.run/V-EruQZtAIk --style raw --sw 100 --stylize 180",
             "绘图模型": "bzu",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "uitl\/image\\1729067321235.png"
+            "图片路径": "uitl/image\\1729067321235.png"
         },
         "日本校园风格575": {
             "版本": "niji 6",
             "风格提示词": "日本漫画风格，构图完美，细节高品质，明暗对比，8k分辨率",
-            "MJ指令": "--ar 1:1  --sref https:\/\/s.mj.run\/1KDUo2FOCF8 https:\/\/s.mj.run\/jrWsfHXUVCQ --style raw --sw 500 --stylize 200",
+            "MJ指令": "--ar 1:1  --sref https://s.mj.run/1KDUo2FOCF8 https://s.mj.run/jrWsfHXUVCQ --style raw --sw 500 --stylize 200",
             "绘图模型": "bzu",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "uitl\/image\\Snipaste_2024-10-20_21-58-12.png"
+            "图片路径": "uitl/image\\Snipaste_2024-10-20_21-58-12.png"
         },
         "日本可爱风格630": {
             "版本": "niji 6",
@@ -39,7 +39,7 @@
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "uitl\/image\/日本可爱风格630.png"
+            "图片路径": "uitl/image/日本可爱风格630.png"
         },
         "清新校园012": {
             "版本": "niji 6",
@@ -49,45 +49,45 @@
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "uitl\/image\/清新校园012.png"
+            "图片路径": "uitl/image/清新校园012.png"
         },
         "可爱风格301": {
             "版本": "niji 6",
             "风格提示词": "日本漫画风格，完美的构图，高质量的细节，模糊，8k，明暗对照",
-            "MJ指令": "--ar 4:3 --sref https:\/\/s.mj.run\/nsn_HfkDl3A https:\/\/s.mj.run\/1chkYdQTLas https:\/\/s.mj.run\/7eU1n2De6Ko https:\/\/s.mj.run\/_D20aBYvHNo  --sw 85 --stylize 200  ",
+            "MJ指令": "--ar 4:3 --sref https://s.mj.run/nsn_HfkDl3A https://s.mj.run/1chkYdQTLas https://s.mj.run/7eU1n2De6Ko https://s.mj.run/_D20aBYvHNo  --sw 85 --stylize 200  ",
             "绘图模型": "midjourney",
             "生图模式": "普通模式",
-            "图片路径": "uitl\/image\\Snipaste_2024-11-05_12-12-28.png"
+            "图片路径": "uitl/image\\Snipaste_2024-11-05_12-12-28.png"
         },
         "可爱风格857": {
             "版本": "niji 6",
             "风格提示词": "日本漫画风格，完美的构图，高质量的细节，模糊，8k，明暗对照",
-            "MJ指令": "--ar 1:1 --sref https:\/\/s.mj.run\/nsn_HfkDl3A https:\/\/s.mj.run\/1chkYdQTLas https:\/\/s.mj.run\/7eU1n2De6Ko https:\/\/s.mj.run\/_D20aBYvHNo  --sw 85 --stylize 200 ",
+            "MJ指令": "--ar 1:1 --sref https://s.mj.run/nsn_HfkDl3A https://s.mj.run/1chkYdQTLas https://s.mj.run/7eU1n2De6Ko https://s.mj.run/_D20aBYvHNo  --sw 85 --stylize 200 ",
             "绘图模型": "midjourney",
             "生图模式": "普通模式",
-            "图片路径": "uitl\/image\\Snipaste_2024-11-05_12-10-12.png"
+            "图片路径": "uitl/image\\Snipaste_2024-11-05_12-10-12.png"
         },
         "可爱923": {
             "版本": "niji 6",
             "风格提示词": "插画风格，完美的构图，高质量的细节，模糊，明暗对照，8k分辨率",
-            "MJ指令": "--ar 1:1 --sref https:\/\/s.mj.run\/rCKRZ0XFt_A https:\/\/s.mj.run\/xWgdckH5VG0 https:\/\/s.mj.run\/69x4w0a8eFw --style raw --sw 100 --stylize 200",
+            "MJ指令": "--ar 1:1 --sref https://s.mj.run/rCKRZ0XFt_A https://s.mj.run/xWgdckH5VG0 https://s.mj.run/69x4w0a8eFw --style raw --sw 100 --stylize 200",
             "绘图模型": "midjourney",
             "生图模式": "普通模式",
-            "图片路径": "uitl\/image\\812118845_8k__--ar_11_--style_raw_--sref_httpss.mj.runrCKRZ0XFt_3d99e89d-dbed-4c50-a3d0-e321d4625bc2.png"
+            "图片路径": "uitl/image\\812118845_8k__--ar_11_--style_raw_--sref_httpss.mj.runrCKRZ0XFt_3d99e89d-dbed-4c50-a3d0-e321d4625bc2.png"
         },
         "新海诚513": {
             "版本": "niji 6",
             "风格提示词": "插画风格,完美的构图,高质量的细节,明暗对照,8k分辨率 ,日本漫画,日本漫画",
-            "MJ指令": "--ar 4:3 --sref https:\/\/s.mj.ru77n\/oyMPJvrsSFQ https:\/\/s.mj.run\/0OTfGSJ44mqkw --style raw --sw 100 --stylize 180",
+            "MJ指令": "--ar 4:3 --sref https://s.mj.ru77n/oyMPJvrsSFQ https://s.mj.run/0OTfGSJ44mqkw --style raw --sw 100 --stylize 180",
             "绘图模型": "MJ中转",
             "生图模式": "普通模式",
-            "图片路径": "uitl\/image\\Snipaste_2024-11-05_12-24-01.png"
+            "图片路径": "uitl/image\\Snipaste_2024-11-05_12-24-01.png"
         },
         "都市680": {
             "风格提示词": "插画风格，完美构图，高质量细节，阴影，8k分辨率",
-            "MJ指令": "--ar 1:1 --sref https:\/\/s.mj.run\/E6Is1QpiryY https:\/\/s.mj.run\/t3SYrbMRAhg https:\/\/s.mj.run\/rThQjiSBsDw --sw 100 --stylize 200",
+            "MJ指令": "--ar 1:1 --sref https://s.mj.run/E6Is1QpiryY https://s.mj.run/t3SYrbMRAhg https://s.mj.run/rThQjiSBsDw --sw 100 --stylize 200",
             "风格类型": "现代都市",
-            "图片路径": "uitl\/image\\Snipaste_2024-11-05_12-33-30.png",
+            "图片路径": "uitl/image\\Snipaste_2024-11-05_12-33-30.png",
             "创建用户": "123",
             "绘图模型": "midjourney"
         },
@@ -99,7 +99,7 @@
                 "prompt_suffix": "8k",
                 "negative_prompt": "EasyNegative,Negative prompt: white person,black race,Negative prompt: Negative prompt: re-badprompt,EasyNegative,NSFW,lowres,badanatomy,badhands,text,error,missingfingers,extradigit,fewerdigits,cropped,worstquality,lowquality,normalquality,jpegartifacts,signature,watermark,username,blurry,badfeet,(((simplebackground))),monochrome,lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, lowres, bad anatomy, bad hands, text, error, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, ugly,pregnant,vore,duplicate,morbid,mut ilated,tran nsexual, hermaphrodite,long neck,mutated hands,poorly drawn hands,poorly drawn face,mutation,deformed,blurry,bad anatomy,badproportions,malformed limbs,extra limbs,cloned face,disfigured,gross proportions, (((missing arms))),(((missing legs))), (((extra arms))),(((extra legs))),pubic hair, plump,bad legs,error legs,username,blurry,bad feet,, lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, bad feet"
             },
-            "图片路径": "uitl\/image\/sd_basic.png"
+            "图片路径": "uitl/image/sd_basic.png"
         },
         "Flux_基础设置": {
             "绘图模型": "flux",
@@ -109,63 +109,63 @@
                 "prompt_suffix": "Anime-style drawing",
                 "negative_prompt": ""
             },
-            "图片路径": "uitl\/image\/flux_basic.png"
+            "图片路径": "uitl/image/flux_basic.png"
         },
         "ComfyUI_基础设置": {
             "绘图模型": "comfyui",
             "风格提示词": "",
             "comfyui_settings": {
-                "workflow_file": "comfyui\/洛水flux.json",
+                "workflow_file": "comfyui/洛水flux.json",
                 "prompt_prefix": "8k",
                 "prompt_suffix": "",
                 "negative_prompt": ""
             },
-            "图片路径": "uitl\/image\/comfyui_basic.png"
+            "图片路径": "uitl/image/comfyui_basic.png"
         },
         "古风": {
             "风格提示词": "动漫漫画风格,32k，清晰的面部描写",
-            "MJ指令": "--ar 1:1 --sref https:\/\/s.mj.run\/_5IZGBKy5kk https:\/\/s.mj.run\/9hfVWe43Gww https:\/\/s.mj.run\/p8aYwCHhlfY  --style raw --sw 150 --stylize 750",
+            "MJ指令": "--ar 1:1 --sref https://s.mj.run/_5IZGBKy5kk https://s.mj.run/9hfVWe43Gww https://s.mj.run/p8aYwCHhlfY  --style raw --sw 150 --stylize 750",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\Snipaste_2024-12-25_18-05-02.png",
+            "图片路径": "uitl/image\\Snipaste_2024-12-25_18-05-02.png",
             "创建用户": "admin"
         },
         "都市": {
             "风格提示词": "二次元 完美细节光泽感 32k 动漫风格 ",
-            "MJ指令": "--ar 1:1 --sref https:\/\/s.mj.run\/sUk3we3a-AA https:\/\/s.mj.run\/9Vr3HMA9LlU https:\/\/s.mj.run\/ORyo7AEaDHQ https:\/\/s.mj.run\/DLRDivkkvIk --style raw --sw 60 --stylize 400",
+            "MJ指令": "--ar 1:1 --sref https://s.mj.run/sUk3we3a-AA https://s.mj.run/9Vr3HMA9LlU https://s.mj.run/ORyo7AEaDHQ https://s.mj.run/DLRDivkkvIk --style raw --sw 60 --stylize 400",
             "风格类型": "古代言情",
-            "图片路径": "uitl\/image\\Snipaste_2024-12-25_18-08-37.png",
+            "图片路径": "uitl/image\\Snipaste_2024-12-25_18-08-37.png",
             "创建用户": "admin"
         },
         "古风223": {
             "风格提示词": "超大远景，漫画风格，中国古代漫画，高饱和度，2D，高分辨率，高质量，高细节",
-            "MJ指令": "-ar 1:1 --sref https:\/\/s.mj.run\/eil8uckRd6c https:\/\/s.mj.run\/RbFk_sFi4ho --style raw --sw 50 ",
+            "MJ指令": "-ar 1:1 --sref https://s.mj.run/eil8uckRd6c https://s.mj.run/RbFk_sFi4ho --style raw --sw 50 ",
             "风格类型": "古代言情",
-            "图片路径": "uitl\/image\\Snipaste_2024-12-25_18-09-54.png",
+            "图片路径": "uitl/image\\Snipaste_2024-12-25_18-09-54.png",
             "创建用户": "admin"
         },
         "女频11123": {
             "版本": "niji 6",
             "风格提示词": "流畅的线条，完美细节，高清，动漫风格，32k ",
-            "MJ指令": "--ar 4:3 --sref https:\/\/s.mj.run\/gsb7HCCguTo --sw 200 --s 180 --style raw",
+            "MJ指令": "--ar 4:3 --sref https://s.mj.run/gsb7HCCguTo --sw 200 --s 180 --style raw",
             "绘图模型": "生图包",
             "生图模式": "普通模式",
-            "图片路径": "uitl\/image\\Snipaste_2025-01-21_11-20-16.png"
+            "图片路径": "uitl/image\\Snipaste_2025-01-21_11-20-16.png"
         },
         "1212": {
             "版本": "niji 6",
             "风格提示词": "叙事强烈，漫画风格，全身视角，高细节描述，完美构图，画面明亮，清晰度高，8k",
-            "MJ指令": "--ar 4:3 --style raw --sref https:\/\/s.mj.run\/aK5OdQh83RA https:\/\/s.mj.run\/pxQ6p9Li1Ig https:\/\/s.mj.run\/rkoiiEB-sg8 https:\/\/s.mj.run\/n1bHZmrmRA0 --sw 50 --s 180",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/aK5OdQh83RA https://s.mj.run/pxQ6p9Li1Ig https://s.mj.run/rkoiiEB-sg8 https://s.mj.run/n1bHZmrmRA0 --sw 50 --s 180",
             "绘图模型": "MJ中转",
             "生图模式": "快速模式",
-            "图片路径": "uitl\/image\\图片1.png"
+            "图片路径": "uitl/image\\图片1.png"
         },
         "女频悬疑": {
             "版本": "niji 6",
             "风格提示词": " 韩国漫画风格，高细节描述，画面明亮，清晰度高，8k",
-            "MJ指令": "--sref https:\/\/s.mj.run\/Y0iaeBOjMdE https:\/\/s.mj.run\/2gKnNfEoG40 --no Dazzling light Korean --ar 4:3 --style raw --sw 100",
+            "MJ指令": "--sref https://s.mj.run/Y0iaeBOjMdE https://s.mj.run/2gKnNfEoG40 --no Dazzling light Korean --ar 4:3 --style raw --sw 100",
             "绘图模型": "MJ中转",
             "生图模式": "快速模式",
-            "图片路径": "uitl\/image\\Snipaste_2025-01-23_11-35-22.png"
+            "图片路径": "uitl/image\\Snipaste_2025-01-23_11-35-22.png"
         },
         "Flux-model_基础设置": {
             "版本": "niji 6",
@@ -173,21 +173,21 @@
             "MJ指令": "",
             "绘图模型": "MJ中转",
             "生图模式": "普通模式",
-            "图片路径": "uitl\/image\/flux_model_basic.png"
+            "图片路径": "uitl/image/flux_model_basic.png"
         },
         "男频女频": {
             "版本": "niji 6",
             "风格提示词": "动漫风格，漫画风格，动态模糊，精确的艺术，32K分辨率，画面明亮，完美的构图",
-            "MJ指令": "--ar 4:3 --style raw --sref https:\/\/s.mj.run\/jwAgOR2_glY https:\/\/s.mj.run\/6LBEKc7ujTw https:\/\/s.mj.run\/5Ht62j2L2u8 https:\/\/s.mj.run\/VVjIQO-n8Yw https:\/\/s.mj.run\/lhpU8fY8giA --profile elkxm6c --sw 200 --stylize 700",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/jwAgOR2_glY https://s.mj.run/6LBEKc7ujTw https://s.mj.run/5Ht62j2L2u8 https://s.mj.run/VVjIQO-n8Yw https://s.mj.run/lhpU8fY8giA --profile elkxm6c --sw 200 --stylize 700",
             "绘图模型": "MJ中转",
             "生图模式": "快速模式",
-            "图片路径": "uitl\/image\\1.jpg"
+            "图片路径": "uitl/image\\1.jpg"
         },
         "last_used_suffix": {
             "绘图模型": "MJ中转",
             "提示词前缀": "",
             "风格提示词": "韩漫风格,清晰的特征,超高质量,完美细节,背景模糊,蓝光画质,32K",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/O-w-whpztfo https:\/\/s.mj.run\/u2_Cvwuuf1E https:\/\/s.mj.run\/WBHam5XL074 https:\/\/s.mj.run\/of3HNWJ-Ji8 --sw 100 --stylize 180",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/O-w-whpztfo https://s.mj.run/u2_Cvwuuf1E https://s.mj.run/WBHam5XL074 https://s.mj.run/of3HNWJ-Ji8 --sw 100 --stylize 180",
             "版本": "niji 6",
             "生图模式": "快速模式"
         },
@@ -200,352 +200,396 @@
                 "prompt_suffix": "",
                 "negative_prompt": ""
             },
-            "图片路径": "uitl\/image\/ai_basic.png"
+            "图片路径": "uitl/image/ai_basic.png"
         },
         "日本漫画可爱041": {
             "风格提示词": "动漫风格，细致的五官，日漫风格，全身照 完美的构图，8k分辨率",
-            "MJ指令": "--ar 1:1 --sref  https:\/\/s.mj.run\/5S-AjO8GY8o https:\/\/s.mj.run\/rThQjiSBsDw https:\/\/s.mj.run\/t3SYrbMRAhg https:\/\/s.mj.run\/-x8ASqZ-RQ8  --style raw --sw 100 --stylize 180",
+            "MJ指令": "--ar 1:1 --sref  https://s.mj.run/5S-AjO8GY8o https://s.mj.run/rThQjiSBsDw https://s.mj.run/t3SYrbMRAhg https://s.mj.run/-x8ASqZ-RQ8  --style raw --sw 100 --stylize 180",
             "风格类型": "其他风格",
-            "图片路径": "uitl\/image\\Snipaste_2024-10-20_22-06-31.png",
+            "图片路径": "uitl/image\\Snipaste_2024-10-20_22-06-31.png",
             "创建用户": "admin"
         },
         "女频兽人": {
             "风格提示词": "鲜艳的色彩、漫画风格，高分辨率、高质量、高细节",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/Ny4S8LJQZRo https:\/\/s.mj.run\/o6BYDoHa4QI ::1.5 https:\/\/s.mj.run\/oBvmdNicGb0 https:\/\/s.mj.run\/25bv7Ac0p_U ::1.5 --sw 100 --stylize 550",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/Ny4S8LJQZRo https://s.mj.run/o6BYDoHa4QI ::1.5 https://s.mj.run/oBvmdNicGb0 https://s.mj.run/25bv7Ac0p_U ::1.5 --sw 100 --stylize 550",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\1362866___--no_Light_and_shadowperson_--ar_11_--style_raw_--sre_fda1cc8f-75a4-4ada-a08f-e899abba051f.png",
+            "图片路径": "uitl/image\\1362866___--no_Light_and_shadowperson_--ar_11_--style_raw_--sre_fda1cc8f-75a4-4ada-a08f-e899abba051f.png",
             "创建用户": "admin"
         },
         "玄幻风格": {
             "风格提示词": "玄幻风格，精细的线条，动漫风格，完美的细节，高清，蓝光画质，32K",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/1KKWq2vl6Cc --sw 50 --stylize 550",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/1KKWq2vl6Cc --sw 50 --stylize 550",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\phattg146_____32K_--ar_11_--style_raw_--sref_httpss.mj.run1KKWq_c9e43822-98fe-4b45-8abc-e80df0fa678f.png",
+            "图片路径": "uitl/image\\phattg146_____32K_--ar_11_--style_raw_--sref_httpss.mj.run1KKWq_c9e43822-98fe-4b45-8abc-e80df0fa678f.png",
             "创建用户": "admin"
         },
         "女频校园": {
             "风格提示词": "漫画风格，充满感情的动漫氛围，韩国漫画风格，五官精致，高分辨率，鲜艳的色彩，丰富的背景细节，丰富的色彩细节，面部清晰，线条细腻，全景描述，全身描述",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/dbJfXmILuhg https:\/\/s.mj.run\/BSaukhk1Pi4 https:\/\/s.mj.run\/bc4V47u3VyE https:\/\/s.mj.run\/w3CBO1MVuWE --sw 100 --stylize 200",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/dbJfXmILuhg https://s.mj.run/BSaukhk1Pi4 https://s.mj.run/bc4V47u3VyE https://s.mj.run/w3CBO1MVuWE --sw 100 --stylize 200",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\georgewzx__18_0018-5306__--ar_11_--style_raw_--sref_httpss.mj.r_f1a26fdc-6609-4961-8663-d658ce75fe4f.png",
+            "图片路径": "uitl/image\\georgewzx__18_0018-5306__--ar_11_--style_raw_--sref_httpss.mj.r_f1a26fdc-6609-4961-8663-d658ce75fe4f.png",
             "创建用户": "admin"
         },
         "女频兽人2": {
             "风格提示词": "chibi风格，正面视角，正视图，疯狂的笑容，邪恶的笑容，发腮脸，脸颊两侧微微鼓起，原始部落漫画风格，高饱和度，2D，高分辨率，高质量，高细节",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/g0xpG5MMROI https:\/\/s.mj.run\/pOr_X1LgI2g https:\/\/s.mj.run\/TLgKi4y2VVE https:\/\/s.mj.run\/-o5ij5YpFkI --sw 50 --stylize 400",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/g0xpG5MMROI https://s.mj.run/pOr_X1LgI2g https://s.mj.run/TLgKi4y2VVE https://s.mj.run/-o5ij5YpFkI --sw 50 --stylize 400",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\heman888_20391_chibi200252D_00002_00021_00192_--no__--ar_11_--s_f38ff1e6-78f9-4c75-852a-13683d8ff6ac.png",
+            "图片路径": "uitl/image\\heman888_20391_chibi200252D_00002_00021_00192_--no__--ar_11_--s_f38ff1e6-78f9-4c75-852a-13683d8ff6ac.png",
             "创建用户": "admin"
         },
         "女频3": {
             "风格提示词": "鲜艳的色彩，漫画风格，高分辨率，高质量，高细节",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/80jZoWg8xyw ::1.5 https:\/\/s.mj.run\/pOr_X1LgI2g https:\/\/s.mj.run\/RnFBojxCIdM ::1.5 https:\/\/s.mj.run\/GdOKU76SZWc --sw 100 --stylize 550",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/80jZoWg8xyw ::1.5 https://s.mj.run/pOr_X1LgI2g https://s.mj.run/RnFBojxCIdM ::1.5 https://s.mj.run/GdOKU76SZWc --sw 100 --stylize 550",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\128bnb_23_--no_Light_and_shadowpersondialog_boxtext_--ar_11_--s_c51b6cd8-df2a-47cb-a1f3-a97722da1e50.png",
+            "图片路径": "uitl/image\\128bnb_23_--no_Light_and_shadowpersondialog_boxtext_--ar_11_--s_c51b6cd8-df2a-47cb-a1f3-a97722da1e50.png",
             "创建用户": "admin"
         },
         "日本校园": {
             "风格提示词": "卡通，日本校园动漫风格，新海诚，超高清像素，平面插画设计，简洁清晰的线条",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/1chkYdQTLas https:\/\/s.mj.run\/ZzKdMPuE3ZQ --sw 100",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/1chkYdQTLas https://s.mj.run/ZzKdMPuE3ZQ --sw 100",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\senrao_20JK__00004_--ar_11_--style_raw_--sref_httpss.mj.run1chk_ed6a050f-5dbd-4ada-a996-e0fc79c848e3.png",
+            "图片路径": "uitl/image\\senrao_20JK__00004_--ar_11_--style_raw_--sref_httpss.mj.run1chk_ed6a050f-5dbd-4ada-a996-e0fc79c848e3.png",
             "创建用户": "admin"
         },
         "动漫": {
             "风格提示词": "动漫风格，高饱和度，色彩丰富，鲜艳，2D，光泽度，高分辨率，高质量，高细节",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/g0xpG5MMROI ::1.5 https:\/\/s.mj.run\/pOr_X1LgI2g https:\/\/s.mj.run\/TLgKi4y2VVE --sw 100 --stylize 550",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/g0xpG5MMROI ::1.5 https://s.mj.run/pOr_X1LgI2g https://s.mj.run/TLgKi4y2VVE --sw 100 --stylize 550",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\hiahu1_18_2D_17033_--no__--ar_11_--style_raw_--sref_httpss.mj.r_2638d352-f731-4fcf-8d50-bed40573abd5.png",
+            "图片路径": "uitl/image\\hiahu1_18_2D_17033_--no__--ar_11_--style_raw_--sref_httpss.mj.r_2638d352-f731-4fcf-8d50-bed40573abd5.png",
             "创建用户": "admin"
         },
         "都市女频": {
             "风格提示词": "现代都市风格，日本漫画风格，完美的构图，漫画风格，充满感情的动漫氛围，五官精致，高分辨率，鲜艳的色彩，丰富的背景细节，丰富的色彩细节，面部清晰，线条细腻中景，8k分辨率，精致的五官，完美的脸 ",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/CDIOTtbrw8g https:\/\/s.mj.run\/Qtpp4Oimyuo https:\/\/s.mj.run\/yK6rGUe6vFk https:\/\/s.mj.run\/j1GAjbA_fEg --stylize 750",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/CDIOTtbrw8g https://s.mj.run/Qtpp4Oimyuo https://s.mj.run/yK6rGUe6vFk https://s.mj.run/j1GAjbA_fEg --stylize 750",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\aw07759_20_8k_00003_--ar_11_--style_raw_--sref_httpss.mj.runCDI_0926dbc6-6376-4ff0-b0fa-1717f9fea6aa.png",
+            "图片路径": "uitl/image\\aw07759_20_8k_00003_--ar_11_--style_raw_--sref_httpss.mj.runCDI_0926dbc6-6376-4ff0-b0fa-1717f9fea6aa.png",
             "创建用户": "admin"
         },
         "古风2": {
             "风格提示词": " 古风，漫画风格，8k，鲜艳的色彩",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/eil8uckRd6c https:\/\/s.mj.run\/RbFk_sFi4ho --sw 100",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/eil8uckRd6c https://s.mj.run/RbFk_sFi4ho --sw 100",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\whimsical_star_28630_30-__8k_00007_--ar_11_--style_raw_--sref_h_f258d44e-f345-4581-804c-e024b9cb0578.png",
+            "图片路径": "uitl/image\\whimsical_star_28630_30-__8k_00007_--ar_11_--style_raw_--sref_h_f258d44e-f345-4581-804c-e024b9cb0578.png",
             "创建用户": "admin"
         },
         "二次元": {
             "风格提示词": "二次元 完美细节光泽感 32k 动漫风格",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/sUk3we3a-AA https:\/\/s.mj.run\/9Vr3HMA9LlU https:\/\/s.mj.run\/ORyo7AEaDHQ https:\/\/s.mj.run\/DLRDivkkvIk --sw 60 --stylize 400",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/sUk3we3a-AA https://s.mj.run/9Vr3HMA9LlU https://s.mj.run/ORyo7AEaDHQ https://s.mj.run/DLRDivkkvIk --sw 60 --stylize 400",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\leez8774_22___32k__00110_--ar_11_--style_raw_--sref_httpss.mj.r_d685cf82-0223-4320-8dfe-d8325bbb0b95.png",
+            "图片路径": "uitl/image\\leez8774_22___32k__00110_--ar_11_--style_raw_--sref_httpss.mj.r_d685cf82-0223-4320-8dfe-d8325bbb0b95.png",
             "创建用户": "admin"
         },
         "新海诚3": {
             "风格提示词": "漫画风格,清新风格,超高画质,超高细节,细节完美,线条清晰,线条流畅,蓝光画质,32K",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/e8tBzTsYwGc https:\/\/s.mj.run\/6JyhoVUxkKI https:\/\/s.mj.run\/DPtnw15tWVY https:\/\/s.mj.run\/Q56yICWbeIw https:\/\/s.mj.run\/flwUIgsh4Pc --sw 50 --stylize 180",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/e8tBzTsYwGc https://s.mj.run/6JyhoVUxkKI https://s.mj.run/DPtnw15tWVY https://s.mj.run/Q56yICWbeIw https://s.mj.run/flwUIgsh4Pc --sw 50 --stylize 180",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\adobe_2024_32K000063_--ar_11_--style_raw_--sref_httpss.mj.rune8_d3632531-520b-4a89-9542-14442f261fa4.png",
+            "图片路径": "uitl/image\\adobe_2024_32K000063_--ar_11_--style_raw_--sref_httpss.mj.rune8_d3632531-520b-4a89-9542-14442f261fa4.png",
             "创建用户": "admin"
         },
         "年代质感": {
             "风格提示词": "中国现代质量极高，图画小说草图，图画小说风格，2D效果，平面色彩，油墨风格，分辨率高，色彩纹理平淡，粗略的绘图，背景具有粗犷的漫画风格，细节隐藏，空间感,uhd,32k",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/Cet1twgg7lQ https:\/\/s.mj.run\/6aTNagYrg_M https:\/\/s.mj.run\/wybHMl5tyxw https:\/\/s.mj.run\/8EcMzhexBYc --sw 100 --stylize 250",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/Cet1twgg7lQ https://s.mj.run/6aTNagYrg_M https://s.mj.run/wybHMl5tyxw https://s.mj.run/8EcMzhexBYc --sw 100 --stylize 250",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\Snipaste_2025-03-27_09-28-01.png",
+            "图片路径": "uitl/image\\Snipaste_2025-03-27_09-28-01.png",
             "创建用户": "admin"
         },
         "韩漫": {
             "风格提示词": "昏暗的光线， 韩国漫画风格，韩漫风格，二次元漫画风格，精致的线条，高清晰度，明亮的颜色，自然光线和清晰的焦点",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/HVqR4xMhR38 https:\/\/s.mj.run\/-C3rE8eE848 https:\/\/s.mj.run\/fiPZH4lz-ok --sw 50",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/HVqR4xMhR38 https://s.mj.run/-C3rE8eE848 https://s.mj.run/fiPZH4lz-ok --sw 50",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\49.png",
+            "图片路径": "uitl/image\\49.png",
             "创建用户": "admin"
         },
         "古风4": {
             "风格提示词": "二次元，中国唐代风格,完美细节，高分辨率，动漫风格，32k，光泽感，鲜艳的色彩",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/GK_K4ET64cE https:\/\/s.mj.run\/pMPA9_69DXw --sw 100 --stylize 200",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/GK_K4ET64cE https://s.mj.run/pMPA9_69DXw --sw 100 --stylize 200",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\77.png",
+            "图片路径": "uitl/image\\77.png",
             "创建用户": "admin"
         },
         "校园": {
             "风格提示词": "韩漫风格,清晰的特征,超高质量,完美细节,背景模糊,蓝光画质,32K",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/O-w-whpztfo https:\/\/s.mj.run\/u2_Cvwuuf1E https:\/\/s.mj.run\/WBHam5XL074 https:\/\/s.mj.run\/of3HNWJ-Ji8 --sw 100 --stylize 180",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/O-w-whpztfo https://s.mj.run/u2_Cvwuuf1E https://s.mj.run/WBHam5XL074 https://s.mj.run/of3HNWJ-Ji8 --sw 100 --stylize 180",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\987528778_1832K_--ar_11_--style_raw_--sref_httpss.mj.runO-w-w_eba482a7-19ef-49cf-9f8a-98d6876007ab_2.png",
+            "图片路径": "uitl/image\\987528778_1832K_--ar_11_--style_raw_--sref_httpss.mj.runO-w-w_eba482a7-19ef-49cf-9f8a-98d6876007ab_2.png",
             "创建用户": "admin"
         },
         "都市3": {
             "风格提示词": "动态模糊,从侧面拍摄,赛车场,Anime style, Makoto Shinkai",
-            "MJ指令": "--ar 4:3 --style raw --sref https:\/\/s.mj.run\/CAIweFxhvjY https:\/\/s.mj.run\/IF_7U1v1T2w --sv 4 --sw 150 --stylize 200",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/CAIweFxhvjY https://s.mj.run/IF_7U1v1T2w --sv 4 --sw 150 --stylize 200",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\Snipaste_2025-03-28_15-49-27.png",
+            "图片路径": "uitl/image\\Snipaste_2025-03-28_15-49-27.png",
             "创建用户": "admin"
         },
         "赛博朋克动漫": {
             "版本": "niji 6",
             "风格提示词": "cyberpunk anime style, neon lights, dark urban, futuristic cityscape, detailed mecha, holographic displays, high contrast, 32k, ultra detailed",
             "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/abc123cyber --sw 100 --stylize 300",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/cyberpunk_anime.png"
+            "图片路径": "util/image/cyberpunk_anime.png",
+            "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, photorealistic, realistic, 3d, ugly, deformed",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), cyberpunk anime, neon lights, dark urban cityscape, futuristic, holographic, high contrast, 32k, "
         },
         "吉卜力风格": {
             "版本": "niji 6",
             "风格提示词": "Studio Ghibli style, hand-drawn animation, soft watercolor backgrounds, whimsical, warm color palette, Miyazaki inspired, lush nature, 32k",
             "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/ghibli1 --sw 150 --stylize 400",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/ghibli_style.png"
+            "图片路径": "util/image/ghibli_style.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, ugly, deformed, lowres, bad anatomy, bad hands, text, error, missing fingers, signature, watermark, blurry, monochrome, noisy",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Studio Ghibli style, hand-drawn, soft watercolor, whimsical, warm colors, lush nature, Miyazaki inspired, 32k, "
         },
         "新海诚光影": {
             "版本": "niji 6",
             "风格提示词": "Makoto Shinkai style, hyper-realistic sky, volumetric lighting, clouds, cinematic composition, dramatic sunsets, anime scenery, 8k",
             "MJ指令": "--ar 16:9 --style raw --sref https://s.mj.run/shinkai1 --sw 100 --stylize 250",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/shinkai_light.png"
+            "图片路径": "util/image/shinkai_light.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Makoto Shinkai style, hyper-realistic sky, volumetric lighting, cinematic, clouds, dramatic sunset, anime scenery, 8k, "
         },
         "厚涂插画": {
             "版本": "niji 6",
             "风格提示词": "anime thick paint style, oil painting texture, brush strokes, rich layering, painterly, matte painting, high detail, fantasy art, 32k",
             "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 350",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/thick_paint.png"
+            "图片路径": "util/image/thick_paint.png",
+            "sd_negative_prompt": "anime screengrab, flat colors, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, photograph",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), thick paint style, oil painting texture, brush strokes, painterly, matte painting, fantasy art, 32k, "
         },
         "水彩动漫": {
             "版本": "niji 6",
             "风格提示词": "watercolor anime style, transparent washes, soft edges, paper texture, pastel colors, gentle lighting, ethereal, dreamy, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 60 --stylize 500",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/watercolor_anime.png"
+            "图片路径": "util/image/watercolor_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, hard edges",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), watercolor anime, transparent washes, soft edges, paper texture, pastel colors, gentle, ethereal, dreamy, 8k, "
         },
         "复古昭和动漫": {
             "版本": "niji 6",
             "风格提示词": "retro Showa era anime, 1980s anime style, cel shaded, hand-drawn, vintage aesthetic, film grain, muted colors, classic anime, 4k",
             "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/retro80s --sw 120 --stylize 200",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/retro_showa.png"
+            "图片路径": "util/image/retro_showa.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, modern style, high definition, smooth, cgi, lowres, bad anatomy, bad hands, text, error, missing fingers, signature, watermark, blurry",
+            "sd_prompt_prefix": "(((masterpiece))), retro Showa era anime, 1980s anime style, cel shaded, hand-drawn, vintage aesthetic, film grain, muted colors, classic anime, 4k, "
         },
         "和风浮世绘": {
             "版本": "niji 6",
             "风格提示词": "ukiyo-e anime style, woodblock print, Hokusai inspired, traditional Japanese art, ink wash, bold outlines, flat colors, 8k",
             "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/ukiyoe1 --sw 80 --stylize 400",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/ukiyoe.png"
+            "图片路径": "util/image/ukiyoe.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, modern",
+            "sd_prompt_prefix": "(((masterpiece))), ukiyo-e style, woodblock print, Hokusai inspired, traditional Japanese art, ink wash, bold outlines, flat colors, 8k, "
         },
         "韩漫唯美": {
             "版本": "niji 6",
             "风格提示词": "webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, beautiful characters, elegant, pastel tones, 32k",
             "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/webtoon1 --sw 100 --stylize 300",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/korean_webtoon.png"
+            "图片路径": "util/image/korean_webtoon.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, ugly",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, elegant, beautiful, 32k, "
         },
         "像素动漫": {
             "版本": "niji 6",
             "风格提示词": "pixel art anime style, retro game aesthetic, 16-bit, chibi pixel, RPG character, game sprite, blocky, nostalgic, 4k",
             "MJ指令": "--ar 1:1 --style raw --sw 50 --stylize 200",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/pixel_anime.png"
+            "图片路径": "util/image/pixel_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, smooth, blurry, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark",
+            "sd_prompt_prefix": "pixel art style, retro game aesthetic, 16-bit, chibi pixel, RPG character, game sprite, blocky, nostalgic, 4k, "
         },
         "哥特洛丽塔": {
             "版本": "niji 6",
             "风格提示词": "gothic lolita anime style, Victorian dress, dark frills, elegant gothic, roses, dark aesthetic, porcelain skin, detailed costume, 32k",
             "MJ指令": "--ar 4:3 --style raw --sw 100 --stylize 400",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/gothic_lolita.png"
+            "图片路径": "util/image/gothic_lolita.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, modern",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), gothic lolita style, Victorian dress, dark frills, elegant, roses, porcelain skin, detailed costume, 32k, "
         },
         "机甲战斗": {
             "版本": "niji 6",
             "风格提示词": "mecha anime style, giant robot, mobile suit, mechanical detail, sci-fi battle, dynamic pose, metal texture, beam weapons, 8k",
             "MJ指令": "--ar 16:9 --style raw --sw 120 --stylize 250",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/mecha_anime.png"
+            "图片路径": "util/image/mecha_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, deformed",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), mecha anime style, giant robot, mechanical detail, sci-fi battle, dynamic pose, metal texture, 8k, "
         },
         "魔法少女": {
             "版本": "niji 6",
             "风格提示词": "magical girl anime style, sparkles, transformation sequence, colorful, frilly costume, wand, cute, vibrant, starry background, 32k",
             "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 500",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/magical_girl.png"
+            "图片路径": "util/image/magical_girl.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, dark, scary",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), magical girl anime, sparkles, transformation, colorful, frilly costume, cute, vibrant, starry, 32k, "
         },
         "水墨国风": {
             "版本": "niji 6",
             "风格提示词": "Chinese ink wash style, sumi-e, brush painting, traditional Chinese art, zen, bamboo, misty mountains, calligraphy lines, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 60 --stylize 350",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/ink_wash.png"
+            "图片路径": "util/image/ink_wash.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, colorful",
+            "sd_prompt_prefix": "(((masterpiece))), Chinese ink wash style, sumi-e, brush painting, traditional Chinese art, zen, misty mountains, calligraphy, 8k, "
         },
         "Q版可爱": {
             "版本": "niji 6",
             "风格提示词": "chibi anime style, super deformed, cute proportion, big eyes, small body, adorable, kawaii, soft colors, simple background, 8k",
             "MJ指令": "--ar 1:1 --style raw --sw 80 --stylize 300",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/chibi_style.png"
+            "图片路径": "util/image/chibi_style.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, ugly, scary",
+            "sd_prompt_prefix": "(((masterpiece))), chibi style, super deformed, cute proportion, big eyes, small body, adorable, kawaii, soft colors, 8k, "
         },
         "蒸汽波动漫": {
             "版本": "niji 6",
             "风格提示词": "vaporwave anime style, retro synthwave, neon grid, pink and blue, 80s aesthetic, retro futurism, glitch art, CRT effect, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 450",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/vaporwave_anime.png"
+            "图片路径": "util/image/vaporwave_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
+            "sd_prompt_prefix": "(((masterpiece))), vaporwave anime, retro synthwave, neon grid, pink and blue, 80s aesthetic, retro futurism, glitch art, 8k, "
         },
         "白描动漫": {
             "版本": "niji 6",
             "风格提示词": "line art anime style, sketch style, clean outlines, black and white, manga panel, ink drawing, minimalist, high contrast, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 50 --stylize 150",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/line_art.png"
+            "图片路径": "util/image/line_art.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, color, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, messy",
+            "sd_prompt_prefix": "(((masterpiece))), line art style, sketch style, clean outlines, black and white, manga panel, ink drawing, minimalist, high contrast, 8k, "
         },
         "梦幻水彩": {
             "版本": "niji 6",
             "风格提示词": "dreamy ethereal anime, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing particles, gentle, romantic, 32k",
             "MJ指令": "--ar 4:3 --style raw --sw 60 --stylize 600",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/dreamy_ethereal.png"
+            "图片路径": "util/image/dreamy_ethereal.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, harsh",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), dreamy ethereal, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing, gentle, romantic, 32k, "
         },
         "黑暗奇幻": {
             "版本": "niji 6",
             "风格提示词": "dark fantasy anime style, grim atmosphere, gothic castle, monsters, dark magic, dramatic shadows, blood moon, epic, 32k",
             "MJ指令": "--ar 16:9 --style raw --sw 120 --stylize 350",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/dark_fantasy.png"
+            "图片路径": "util/image/dark_fantasy.png",
+            "sd_negative_prompt": "photorealistic, realistic, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, bright, happy, cute",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), dark fantasy anime, grim atmosphere, gothic castle, dark magic, dramatic shadows, epic, 32k, "
         },
         "武侠水墨": {
             "版本": "niji 6",
             "风格提示词": "wuxia anime style, martial arts, ancient Chinese, flowing robes, sword fighting, misty mountains, ink wash background, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 300",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/wuxia_anime.png"
+            "图片路径": "util/image/wuxia_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, colorful",
+            "sd_prompt_prefix": "(((masterpiece))), Chinese martial arts style, ink wash painting, wuxia, warrior, flowing robes, misty mountain, sumi-e, dynamic, 8k, "
         },
         "校园青春": {
             "版本": "niji 6",
             "风格提示词": "school anime style, Japanese high school, cherry blossoms, uniform, classroom, youthful, bright sunlight, slice of life, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 250",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/school_anime.png"
+            "图片路径": "util/image/school_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, horror, dark",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), school anime style, Japanese high school, clean, bright, youthful, romantic, soft lighting, 32k, "
         },
         "末世废土": {
             "版本": "niji 6",
             "风格提示词": "post-apocalyptic anime style, wasteland, ruins, desert, scrappy clothing, survival, dark sky, desolate, gritty, 8k",
             "MJ指令": "--ar 16:9 --style raw --sw 100 --stylize 300",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/post_apocalyptic.png"
+            "图片路径": "util/image/post_apocalyptic.png",
+            "sd_negative_prompt": "photorealistic, realistic, colorful, bright, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), post-apocalyptic style, wasteland, ruins, desolate, abandoned city, overgrown, dust, dramatic, 8k, "
         },
         "运动热血": {
             "版本": "niji 6",
             "风格提示词": "sports anime style, dynamic action, sweat, intense expression, motion lines, stadium, team uniform, competitive spirit, 8k",
             "MJ指令": "--ar 4:3 --style raw --sw 100 --stylize 200",
-            "绘图模型": "MJ中转",
+            "绘图模型": "sd",
             "生图模式": "普通模式",
             "最大任务并行数": 3,
             "抓取频率": 20,
-            "图片路径": "util/image/sports_anime.png"
+            "图片路径": "util/image/sports_anime.png",
+            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, messy",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), sports anime style, dynamic action, sweat, intense moment, stadium, team uniform, fast movement, 32k, "
         },
         "韩漫7-兽人": {
             "风格提示词": "韩国漫画风格，背景模糊，画面明亮，细腻的线条，带有动漫美学",
-            "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/Y0iaeBOjMdE https:\/\/s.mj.run\/2gKnNfEoG40 https:\/\/s.mj.run\/RgnMO_Rg_hU --profile uti5kgi --sw 100 --stylize 180",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/Y0iaeBOjMdE https://s.mj.run/2gKnNfEoG40 https://s.mj.run/RgnMO_Rg_hU --profile uti5kgi --sw 100 --stylize 180",
             "风格类型": "精选风格",
-            "图片路径": "uitl\/image\\bn6688_25__--no_Dazzling_light_--ar_11_--style_raw_--sref_https_66877873-69e1-4ac9-80c9-14aa854661f3.png",
+            "图片路径": "uitl/image\\bn6688_25__--no_Dazzling_light_--ar_11_--style_raw_--sref_https_66877873-69e1-4ac9-80c9-14aa854661f3.png",
             "创建用户": "admin"
         }
     },
