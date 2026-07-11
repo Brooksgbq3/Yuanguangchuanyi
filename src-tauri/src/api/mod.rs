@@ -141,8 +141,16 @@ pub mod providers {
         let mut parts = vec![req.prompt.clone()];
         // 如果有风格预设，从 mj_suffixes 读取后缀
         if let Some(ref style) = req.style {
-            // TODO: 从存储的 mj_suffixes.json 读取
-            parts.push(format!("--style {}", style));
+            // 从存储的 mj_suffixes.json 读取风格后缀
+            let raw = crate::api::storyboard::load_style_presets();
+            if let Some(preset) = raw.iter().find(|p| p.name == *style) {
+                if !preset.style_prompt.is_empty() {
+                    parts.push(preset.style_prompt.clone());
+                }
+                if !preset.mj_command.is_empty() {
+                    parts.push(preset.mj_command.clone());
+                }
+            }
         }
         // 负面提示词
         if let Some(ref neg) = req.negative_prompt {

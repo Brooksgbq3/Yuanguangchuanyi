@@ -1,11 +1,24 @@
 {
-  "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "enables the default permissions",
-  "windows": [
-    "main"
-  ],
+  "description": "Capability for the main window",
+  "windows": ["main"],
   "permissions": [
-    "core:default"
+    "core:default",
+    "log:default",
+    "dialog:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "http://127.0.0.1:18789" },
+        { "url": "https://api.deepseek.com" },
+        { "url": "https://edge.microsoft.com" },
+        { "url": "https://api.aibh.site" },
+        { "url": "https://api.openai.com" },
+        { "url": "https://api.stability.ai" },
+        { "url": "https://api.replicate.com" },
+        { "url": "https://ark.cn-beijing.volces.com" },
+        { "url": "https://open.jimeng.cn" }
+      ]
+    }
   ]
 }
