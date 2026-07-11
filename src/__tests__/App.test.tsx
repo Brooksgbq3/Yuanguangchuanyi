@@ -60,6 +60,10 @@ vi.mock('../components/Sidebar', () => {
       React.createElement('button', { 'data-testid': 'nav-settings', onClick: () => props.onNavigate('settings') }, '设置'),
       React.createElement('button', { 'data-testid': 'nav-story', onClick: () => props.onNavigate('story') }, '项目管理'),
       React.createElement('button', { 'data-testid': 'nav-trash', onClick: () => props.onNavigate('trash') }, '回收站'),
+      React.createElement('button', { 'data-testid': 'nav-dashboard', onClick: () => props.onNavigate('dashboard') }, '仪表盘'),
+      React.createElement('button', { 'data-testid': 'nav-styles', onClick: () => props.onNavigate('styles') }, '风格管理'),
+      React.createElement('button', { 'data-testid': 'nav-videosplit', onClick: () => props.onNavigate('videosplit') }, '视频分割'),
+      React.createElement('button', { 'data-testid': 'nav-batch', onClick: () => props.onNavigate('batch') }, '批量处理'),
     );
   };
   return { default: SidebarMock };
@@ -186,5 +190,54 @@ describe('App Component', () => {
   it('should show task queue when extra actions are triggered', () => {
     render(React.createElement(App));
     expect(screen.queryByTestId('task-queue')).not.toBeInTheDocument();
+  });
+
+  // ============================================================
+  // Additional routing tests
+  // ============================================================
+
+  it('should navigate to DashboardView', async () => {
+    const user = userEvent.setup();
+    render(React.createElement(App));
+    await user.click(screen.getByTestId('nav-dashboard'));
+    expect(screen.getByTestId('dashboard-view')).toBeInTheDocument();
+  });
+
+  it('should navigate to StylePresetsView', async () => {
+    const user = userEvent.setup();
+    render(React.createElement(App));
+    await user.click(screen.getByTestId('nav-styles'));
+    expect(screen.getByTestId('styles-view')).toBeInTheDocument();
+  });
+
+  it('should navigate to VideoSplitterView', async () => {
+    const user = userEvent.setup();
+    render(React.createElement(App));
+    await user.click(screen.getByTestId('nav-videosplit'));
+    expect(screen.getByTestId('videosplit-view')).toBeInTheDocument();
+  });
+
+  it('should navigate to BatchView', async () => {
+    const user = userEvent.setup();
+    render(React.createElement(App));
+    await user.click(screen.getByTestId('nav-batch'));
+    expect(screen.getByTestId('batch-view')).toBeInTheDocument();
+  });
+
+  it('should navigate between multiple additional views', async () => {
+    const user = userEvent.setup();
+    render(React.createElement(App));
+
+    await user.click(screen.getByTestId('nav-dashboard'));
+    expect(screen.getByTestId('dashboard-view')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('nav-videosplit'));
+    expect(screen.getByTestId('videosplit-view')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('nav-styles'));
+    expect(screen.getByTestId('styles-view')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('nav-batch'));
+    expect(screen.getByTestId('batch-view')).toBeInTheDocument();
   });
 });

@@ -376,6 +376,345 @@ fn test_trash_operations() {
 }
 
 // ============================================================
+// Tests for LanServerInfo serialization/deserialization
+// ============================================================
+#[test]
+fn test_discovery_lan() {
+    use app_lib::discovery::LanServerInfo;
+
+    let info = LanServerInfo {
+        ip: "192.168.1.100".into(),
+        port: 17860,
+        name: "测试服务器".into(),
+        version: "0.1.0".into(),
+    };
+
+    // Serialize
+    let json = serde_json::to_string(&info).unwrap();
+    assert!(json.contains("192.168.1.100"));
+    assert!(json.contains("17860"));
+    assert!(json.contains("测试服务器"));
+
+    // Deserialize
+    let deserialized: LanServerInfo = serde_json::from_str(&json).unwrap();
+    assert_eq!(deserialized.ip, "192.168.1.100");
+    assert_eq!(deserialized.port, 17860);
+    assert_eq!(deserialized.name, "测试服务器");
+    assert_eq!(deserialized.version, "0.1.0");
+}
+
+// ============================================================
+// Tests for CosyVoiceState default values
+// ============================================================
+#[test]
+fn test_cosyvoice_state() {
+    use app_lib::cosyvoice::CosyVoiceState;
+
+    let state = CosyVoiceState::default();
+    assert_eq!(state.status, "stopped");
+    assert_eq!(state.pid, None);
+    assert_eq!(state.port, 17861);
+}
+
+// ============================================================
+// Tests for ServerState and ServerMetrics default values
+// ============================================================
+#[test]
+fn test_server_state() {
+    use app_lib::server::ServerState;
+
+    let state = ServerState::default();
+    assert_eq!(state.status, "stopped");
+    assert!(!state.model_loaded);
+    assert_eq!(state.current_model, "");
+    assert_eq!(state.pid, None);
+    assert_eq!(state.port, 17860);
+    assert_eq!(state.uptime_seconds, 0.0);
+    assert_eq!(state.generation_count, 0);
+    assert_eq!(state.avg_generation_time, 0.0);
+}
+
+#[test]
+fn test_server_metrics() {
+    use app_lib::server::ServerMetrics;
+
+    let metrics = ServerMetrics::default();
+    assert_eq!(metrics.cpu_percent, 0.0);
+    assert_eq!(metrics.memory_mb, 0.0);
+    assert_eq!(metrics.port, 17860);
+    assert_eq!(metrics.generation_count, 0);
+    assert_eq!(metrics.success_rate, 1.0);
+    assert_eq!(metrics.error_count, 0);
+    assert!(!metrics.model_loaded);
+    assert_eq!(metrics.current_model, "");
+}
+
+// ============================================================
+// Tests for SystemMonitorData structure
+// ============================================================
+#[test]
+fn test_monitor_data() {
+    use app_lib::monitor::{
+        SystemMonitorData, CpuInfo, MemoryInfo, DiskInfo, NetworkInfo,
+        SystemInfo, GpuInfo, ServerProcessInfo,
+    };
+
+    let data = SystemMonitorData {
+        cpu: CpuInfo {
+            usage_percent: 45.5,
+            cores: 8,
+            frequency_mhz: 2400.0,
+            per_core_usage: vec![50.0, 45.0, 40.0, 35.0, 30.0, 25.0, 20.0, 15.0],
+        },
+        memory: MemoryInfo {
+            total_mb: 16384.0,
+            used_mb: 8192.0,
+            percent: 50.0,
+            swap_total_mb: 2048.0,
+            swap_used_mb: 512.0,
+        },
+        disk: DiskInfo {
+            total_gb: 512.0,
+            free_gb: 256.0,
+            percent: 50.0,
+        },
+        network: NetworkInfo {
+            received_mb: 1024.0,
+            transmitted_mb: 512.0,
+        },
+        system: SystemInfo {
+            hostname: "test-host".into(),
+            os_version: "macOS 14.0".into(),
+            kernel_version: "23.0.0".into(),
+            uptime_seconds: 3600,
+            process_count: 128,
+            python_version: "3.11".into(),
+            torch_version: "2.0.0".into(),
+            launch_time: "2024-01-01T00:00:00Z".into(),
+            timezone: "Asia/Shanghai".into(),
+            ipv4_addresses: vec!["192.168.1.1".into()],
+            ipv6_addresses: vec![],
+            ip_address: "192.168.1.1".into(),
+            mac_address: "00:11:22:33:44:55".into(),
+            device_name: "MacBook Pro".into(),
+        },
+        gpu: GpuInfo {
+            model: "Apple M1".into(),
+            memory_mb: 8192.0,
+            memory_used_mb: 2048.0,
+            cores: 8,
+            is_metal: true,
+        },
+        sd_server: ServerProcessInfo {
+            pid: Some(12345),
+            cpu_percent: 10.0,
+            memory_mb: 512.0,
+            port: 17860,
+            running: true,
+            uptime_seconds: 300,
+        },
+        cosyvoice_server: ServerProcessInfo {
+            pid: Some(12346),
+            cpu_percent: 5.0,
+            memory_mb: 256.0,
+            port: 17861,
+            running: true,
+            uptime_seconds: 150,
+        },
+    };
+
+    // Verify serialization roundtrip
+    let json = serde_json::to_string(&data).unwrap();
+    assert!(json.contains("test-host"));
+    assert!(json.contains("192.168.1.1"));
+    assert!(json.contains("Apple M1"));
+    assert!(json.contains("17860"));
+
+    let deserialized: SystemMonitorData = serde_json::from_str(&json).unwrap();
+    assert_eq!(deserialized.system.hostname, "test-host");
+    assert_eq!(deserialized.cpu.cores, 8);
+    assert_eq!(deserialized.memory.total_mb, 16384.0);
+    assert_eq!(deserialized.disk.total_gb, 512.0);
+    assert_eq!(deserialized.gpu.model, "Apple M1");
+    assert_eq!(deserialized.sd_server.port, 17860);
+    assert_eq!(deserialized.cosyvoice_server.port, 17861);
+}
+
+// ============================================================
+// Tests for copy_project behavior (by manipulating AppData directly)
+// ============================================================
+#[test]
+fn test_copy_project() {
+    let (_tmp, state) = create_test_state();
+
+    // Create an original project with data
+    let proj_dir = "/tmp/ygcy_test_copy_project";
+    std::fs::create_dir_all(proj_dir).ok();
+    app_lib::commands::save_setting_inner(&state, "projects_dir".into(), proj_dir.into()).unwrap();
+    let original = app_lib::commands::create_project_inner(&state, "原始项目".into()).unwrap();
+    let original_id = original.id.clone();
+
+    // Simulate copy_project logic using AppData
+    let mut data = read_data(&state);
+    let original = data.projects.iter().find(|p| p.id == original_id).cloned().unwrap();
+
+    // Create a copy with new ID
+    let mut copy = original.clone();
+    let new_id = uuid::Uuid::new_v4().to_string();
+    copy.id = new_id.clone();
+    copy.name = "原始项目(副本)".into();
+    copy.created_at = chrono::Utc::now().to_rfc3339();
+    copy.updated_at = chrono::Utc::now().to_rfc3339();
+
+    // Set a new project_dir for the copy
+    let copy_dir = format!("{}_{}", &copy.name, &new_id[..8]);
+    let copy_path = std::path::Path::new(proj_dir).join(&copy_dir);
+    copy.project_dir = Some(copy_path.to_string_lossy().to_string());
+
+    data.projects.push(copy.clone());
+    write_data(&state, &data);
+
+    // Verify copy is in the list
+    let projects = app_lib::commands::list_projects_inner(&state).unwrap();
+    assert_eq!(projects.len(), 2);
+
+    // Find the copy
+    let found_copy = projects.iter().find(|p| p.id == new_id).unwrap();
+    assert_eq!(found_copy.name, "原始项目(副本)");
+    assert_ne!(found_copy.id, original_id);
+
+    // Clean up
+    std::fs::remove_dir_all(proj_dir).ok();
+}
+
+// ============================================================
+// Tests for rename_project behavior (by manipulating AppData directly)
+// ============================================================
+#[test]
+fn test_rename_project() {
+    let (_tmp, state) = create_test_state();
+
+    // Create a project
+    let proj_dir = "/tmp/ygcy_test_rename_project";
+    std::fs::create_dir_all(proj_dir).ok();
+    app_lib::commands::save_setting_inner(&state, "projects_dir".into(), proj_dir.into()).unwrap();
+    let project = app_lib::commands::create_project_inner(&state, "旧名称".into()).unwrap();
+    let project_id = project.id.clone();
+
+    // Simulate rename_project logic
+    let mut data = read_data(&state);
+    let proj = data.projects.iter_mut().find(|p| p.id == project_id).unwrap();
+    proj.name = "新名称".into();
+    proj.updated_at = chrono::Utc::now().to_rfc3339();
+
+    // Update project_dir if it exists
+    if let Some(ref dir) = proj.project_dir.clone() {
+        let old_path = std::path::Path::new(dir);
+        if old_path.exists() {
+            let parent = old_path.parent().unwrap_or(std::path::Path::new("."));
+            let new_dir_name = format!("{}_{}", "新名称", &proj.id[..8]);
+            let new_path = parent.join(&new_dir_name);
+            if old_path != new_path {
+                std::fs::rename(old_path, &new_path).ok();
+            }
+            proj.project_dir = Some(new_path.to_string_lossy().to_string());
+        }
+    }
+
+    write_data(&state, &data);
+
+    // Verify renamed
+    let projects = app_lib::commands::list_projects_inner(&state).unwrap();
+    let renamed = projects.iter().find(|p| p.id == project_id).unwrap();
+    assert_eq!(renamed.name, "新名称");
+
+    // Clean up
+    std::fs::remove_dir_all(proj_dir).ok();
+}
+
+// ============================================================
+// Tests for style preset operations (save/delete via JSON file)
+// ============================================================
+#[test]
+fn test_style_preset_ops() {
+    // Create a temporary mj_suffixes.json file
+    let tmp_dir = tempfile::TempDir::new().unwrap();
+    let mj_path = tmp_dir.path().join("mj_suffixes.json");
+
+    let initial_json = serde_json::json!({
+        "suffixes": {
+            "default": {
+                "绘图模型": "midjourney",
+                "版本": "v6",
+                "风格提示词": "default style"
+            }
+        },
+        "current_model": "midjourney"
+    });
+
+    std::fs::write(&mj_path, serde_json::to_string_pretty(&initial_json).unwrap()).unwrap();
+
+    // Test: read and parse the file
+    let content = std::fs::read_to_string(&mj_path).unwrap();
+    let mut root: serde_json::Value = serde_json::from_str(&content).unwrap();
+    let suffixes = root.get_mut("suffixes").and_then(|s| s.as_object_mut()).unwrap();
+
+    // Add a new preset
+    let new_preset = serde_json::json!({
+        "绘图模型": "midjourney",
+        "版本": "v6",
+        "风格提示词": "cinematic lighting --ar 16:9"
+    });
+    suffixes.insert("cinematic".into(), new_preset.clone());
+
+    // Write back
+    std::fs::write(&mj_path, serde_json::to_string_pretty(&root).unwrap()).unwrap();
+
+    // Read back and verify
+    let content = std::fs::read_to_string(&mj_path).unwrap();
+    let root: serde_json::Value = serde_json::from_str(&content).unwrap();
+    let suffixes = root.get("suffixes").and_then(|s| s.as_object()).unwrap();
+    assert!(suffixes.contains_key("cinematic"));
+    assert!(suffixes.contains_key("default"));
+
+    // Delete the preset
+    let content = std::fs::read_to_string(&mj_path).unwrap();
+    let mut root: serde_json::Value = serde_json::from_str(&content).unwrap();
+    let suffixes = root.get_mut("suffixes").and_then(|s| s.as_object_mut()).unwrap();
+    suffixes.remove("cinematic");
+
+    std::fs::write(&mj_path, serde_json::to_string_pretty(&root).unwrap()).unwrap();
+
+    // Verify deletion
+    let content = std::fs::read_to_string(&mj_path).unwrap();
+    let root: serde_json::Value = serde_json::from_str(&content).unwrap();
+    let suffixes = root.get("suffixes").and_then(|s| s.as_object()).unwrap();
+    assert!(!suffixes.contains_key("cinematic"));
+    assert!(suffixes.contains_key("default"));
+}
+
+// ============================================================
+// Test: load_style_presets (from the built-in assets)
+// ============================================================
+#[test]
+fn test_load_style_presets() {
+    use app_lib::api::storyboard::load_style_presets;
+
+    let presets = load_style_presets();
+    // The built-in mj_suffixes.json should have at least some presets
+    assert!(!presets.is_empty(), "Should have at least one style preset from built-in assets");
+
+    // Each preset should have a name
+    for preset in &presets {
+        assert!(!preset.name.is_empty(), "Each preset should have a name");
+    }
+
+    // Verify serialization
+    let json = serde_json::to_string(&presets).unwrap();
+    assert!(json.contains("name"));
+}
+
+// ============================================================
 // Helper: Create a minimal valid PNG file
 // ============================================================
 fn create_minimal_png() -> Vec<u8> {

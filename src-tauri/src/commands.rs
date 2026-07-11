@@ -590,7 +590,7 @@ pub async fn batch_generate_storyboard(state: State<'_, AppState>, frames: Vec<S
 pub async fn tts_preview(voice: String, text: String, speed: Option<f32>, pitch: Option<i32>) -> Result<String, String> {
     let rate = speed.map(|s| format!("{:+}%", ((s - 1.0) * 100.0) as i32)).unwrap_or_default();
     let p = pitch.map(|p| format!("{:+}Hz", p)).unwrap_or_default();
-    let safe_text = text.replace('<', "&lt;").replace('>', "&gt;").replace('&', "&amp;");
+    let safe_text = text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let ssml = format!("<speak version='1.0' xml:lang='zh-CN'><voice name='{}'><prosody rate='{}' pitch='{}'>{}</prosody></voice></speak>", voice, rate, p, safe_text);
     let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(15)).build().map_err(|e| format!("client: {}", e))?;
     let token = client.post("https://edge.microsoft.com/translate/auth").send().await.map_err(|e| format!("token: {}", e))?.text().await.map_err(|e| format!("token body: {}", e))?;

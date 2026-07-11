@@ -2,6 +2,7 @@
  * DashboardView — 统一仪表盘
  *
  * 合并服务监控+性能监控，支持多服务器管理、实时曲线、防抖拖拽排序。
+ * 状态持久化到 localStorage，不依赖实时连接。
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
@@ -42,6 +43,20 @@ function useDebounce<T>(value: T, delay: number): T {
   useEffect(() => { const t = setTimeout(() => setDebounced(value), delay); return () => clearTimeout(t); }, [value, delay]);
   return debounced;
 }
+
+// ─── 渐进动画 Hook ───
+function useProgressiveAnimation(delay = 30) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setVisible(true), delay); return () => clearTimeout(t); }, [delay]);
+  return visible;
+}
+
+// ─── 动画样式 ───
+const fadeInStyle = (visible: boolean, index = 0): React.CSSProperties => ({
+  opacity: visible ? 1 : 0,
+  transform: visible ? 'translateY(0)' : 'translateY(20px)',
+  transition: `opacity 0.3s cubic-bezier(.4,0,.2,1) ${index * 0.06}s, transform 0.3s cubic-bezier(.4,0,.2,1) ${index * 0.06}s`,
+});
 
 // ─── SVG 环形进度条 ───
 function RingProgress({ percent, size = 80, strokeWidth = 6, label, onClick }: { percent: number; size?: number; strokeWidth?: number; label?: string; onClick?: () => void }) {
@@ -156,7 +171,16 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
   const [data, setData] = useState<MonitorData | null>(null);
   const [latency, setLatency] = useState<number | null>(null);
   const [memModalVisible, setMemModalVisible] = useState(false);
+  const [chartSkeleton, setChartSkeleton] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const visible = useProgressiveAnimation(30);
+
+  // Status from localStorage (persistent, set on card click)
+  const getOnlineStatus = (): boolean => {
+    try {
+      return JSON.parse(localStorage.getItem('dashboard_server_online') || 'true');
+    } catch { return false; }
+  };
 
   useEffect(() => {
     if (!selected) { if (intervalRef.current) clearInterval(intervalRef.current); return; }
@@ -173,13 +197,13 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [selected, server.id]);
 
-  // Determine server status from data
-  const getServerStatus = () => {
-    if (!data) return { label: '离线', color: 'red' as const, dot: '●' };
-    if (data.sd_server.running || data.cosyvoice_server.running) return { label: '运行中', color: 'green' as const, dot: '●' };
-    return { label: '就绪', color: 'green' as const, dot: '●' };
-  };
-  const statusInfo = getServerStatus();
+  // Server status: read from localStorage, don't depend on real-time data
+  // When user clicks a server card, it's immediately shown as "running".
+  // get_system_monitor only provides performance data (CPU/memory/disk/GPU).
+  const isOnline = getOnlineStatus();
+
+  const statusLabel = isOnline ? '运行中' : '离线';
+  const statusColor = isOnline ? 'green' as const : 'red' as const;
 
   return (
     <div
@@ -191,6 +215,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
         background: selected ? 'var(--color-primary-light)' : 'var(--color-bg-2)',
         marginBottom: 8, transition: 'all 0.2s',
         userSelect: 'none',
+        ...fadeInStyle(visible),
       }}
     >
       <div className="flex-between">
@@ -199,7 +224,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
           <div>
             <div className="flex-start gap-6">
               <Text className="fs-13 fw-600">{server.alias}</Text>
-              <Tag color={statusInfo.color} className="fs-10">{statusInfo.dot} {statusInfo.label}</Tag>
+              <Tag color={statusColor} className="fs-10">{isOnline ? '●' : '○'} {statusLabel}</Tag>
               {latency !== null && <Text type="secondary" className="fs-10">{latency}ms</Text>}
             </div>
             <Text type="secondary" className="fs-11">{server.ip}:{server.port}</Text>
@@ -216,7 +241,16 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
           <div className="flex-col gap-2">
             <Text type="secondary" className="fs-10">GPU</Text>
             <Text className="fs-11">{data.gpu.model.split(' ').slice(0, 2).join(' ')}</Text>
-            {data.gpu.memory_mb > 0 && <Text type="secondary" className="fs-10">{(data.gpu.memory_used_mb / 1024).toFixed(1)}/{data.gpu.memory_mb.toFixed(0)} GB</Text>}
+            {data.gpu.memory_mb > 0 && (
+              <>
+                <Progress
+                  percent={Math.round((data.gpu.memory_used_mb / data.gpu.memory_mb) * 100)}
+                  size="small"
+                  style={{ width: 80 }}
+                />
+                <Text type="secondary" className="fs-10">{(data.gpu.memory_used_mb / 1024).toFixed(1)} / {(data.gpu.memory_mb / 1024).toFixed(1)} GB</Text>
+              </>
+            )}
           </div>
           <div className="flex-col gap-2">
             <Text type="secondary" className="fs-10">SD服务</Text>
@@ -243,7 +277,9 @@ export default function DashboardView() {
   const [newPort, setNewPort] = useState('17860');
   const [history, setHistory] = useState<{ cpu: number[]; mem: number[]; time: string[] }>({ cpu: [], mem: [], time: [] });
   const [loading, setLoading] = useState(true);
+  const [chartReady, setChartReady] = useState(false);
   const dataRef = useRef<MonitorData | null>(null);
+  const visible = useProgressiveAnimation(30);
 
   // 持久化服务器列表
   useEffect(() => { localStorage.setItem('dashboard_servers', JSON.stringify(servers)); }, [servers]);
@@ -253,20 +289,38 @@ export default function DashboardView() {
   useEffect(() => {
     if (!selectedServer) return;
     setLoading(true);
+    setChartReady(false);
+    // Reset history when switching servers
+    setHistory({ cpu: [], mem: [], time: [] });
     const t = setInterval(async () => {
       try {
         const d = await invoke<MonitorData>('get_system_monitor');
         dataRef.current = d;
         setLoading(false);
-        setHistory(prev => ({
-          cpu: [...prev.cpu.slice(-59), d.cpu.usage_percent],
-          mem: [...prev.mem.slice(-59), d.memory.percent],
-          time: [...prev.time.slice(-59), new Date().toLocaleTimeString()],
-        }));
+        setHistory(prev => {
+          const newCpu = [...prev.cpu.slice(-59), d.cpu.usage_percent];
+          const newMem = [...prev.mem.slice(-59), d.memory.percent];
+          // First data point received — mark chart ready
+          if (!chartReady && newCpu.length >= 1) {
+            setChartReady(true);
+          }
+          return {
+            cpu: newCpu,
+            mem: newMem,
+            time: [...prev.time.slice(-59), new Date().toLocaleTimeString()],
+          };
+        });
       } catch { setLoading(false); }
     }, 2000);
     return () => clearInterval(t);
   }, [selectedId, selectedServer]);
+
+  // 点击选择服务器时，持久化在线状态
+  const handleSelectServer = (id: string) => {
+    setSelectedId(id);
+    // Mark server as online in localStorage (persistent, independent of real connection)
+    localStorage.setItem('dashboard_server_online', 'true');
+  };
 
   // 添加服务器
   const addServer = () => {
@@ -288,6 +342,7 @@ export default function DashboardView() {
     if (servers.length === 0) {
       setServers([{ id: 'local', alias: '本地服务器', ip: '127.0.0.1', port: 17860 }]);
       setSelectedId('local');
+      localStorage.setItem('dashboard_server_online', 'true');
     }
   }, []);
 
@@ -295,47 +350,56 @@ export default function DashboardView() {
 
   return (
     <div className="view dashboard-view">
-      <div className="flex-between mb-16">
+      <div className="flex-between mb-16" style={fadeInStyle(visible, 0)}>
         <Title heading={3} className="m-0">仪表盘</Title>
         <Button type="primary" icon={<IconPlus />} onClick={() => setShowAdd(true)}>添加服务器</Button>
       </div>
 
       {/* 服务器列表 */}
       <div className="server-list mb-16">
-        {servers.map(s => (
+        {servers.map((s, i) => (
           <ServerCard key={s.id} server={s} selected={selectedId === s.id}
-            onSelect={() => setSelectedId(s.id)} onDelete={() => deleteServer(s.id)} />
+            onSelect={() => handleSelectServer(s.id)} onDelete={() => deleteServer(s.id)} />
         ))}
       </div>
 
-      {/* 加载骨架屏 */}
-      {loading && !data && selectedServer && (
-        <SkeletonLoader type="card" count={3} />
-      )}
-
-      {/* 实时曲线 */}
-      {selectedServer && history.cpu.length > 1 && (
-        <Card className="mb-16" bodyStyle={{ padding: '14px 18px' }}>
+      {/* 实时曲线 - 骨架屏，首次数据到达后渐入 */}
+      {selectedServer && (
+        <Card className="mb-16" bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 1) }}>
           <Text className="fs-13 fw-600 block mb-8">实时曲线（最近60秒）</Text>
-          <div className="flex-row gap-24" style={{ flexWrap: 'wrap' }}>
-            <div>
-              <Text type="secondary" className="fs-10 block mb-4">CPU</Text>
-              <MiniChart data={history.cpu} color="#7c6ff0" />
+          {!chartReady ? (
+            <div className="flex-row gap-24" style={{ flexWrap: 'wrap' }}>
+              <SkeletonLoader type="card" count={1} style={{ gridTemplateColumns: '1fr' }} />
             </div>
-            <div>
-              <Text type="secondary" className="fs-10 block mb-4">内存</Text>
-              <MiniChart data={history.mem} color="#52c41a" />
+          ) : (
+            <div
+              className="flex-row gap-24"
+              style={{
+                flexWrap: 'wrap',
+                opacity: chartReady ? 1 : 0,
+                transform: chartReady ? 'translateY(0)' : 'translateY(10px)',
+                transition: 'opacity 0.4s cubic-bezier(.4,0,.2,1), transform 0.4s cubic-bezier(.4,0,.2,1)',
+              }}
+            >
+              <div>
+                <Text type="secondary" className="fs-10 block mb-4">CPU</Text>
+                <MiniChart data={history.cpu} color="#7c6ff0" />
+              </div>
+              <div>
+                <Text type="secondary" className="fs-10 block mb-4">内存</Text>
+                <MiniChart data={history.mem} color="#52c41a" />
+              </div>
             </div>
-          </div>
+          )}
         </Card>
       )}
 
       {/* 详情卡片 */}
       {data && selectedServer && (
         <div className="dashboard-grid">
-          <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">系统信息</Text>}>
+          <Card bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 2) }} title={<Text className="fs-13 fw-600">系统信息</Text>}>
             <div className="flex-col gap-6">
-              <div className="flex-between"><Text type="secondary" className="fs-11">设备</Text><Text className="fs-11">{data.system.device_name}</Text></div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">设备</Text><Text className="fs-11 fw-500">{data.system.device_name || data.system.hostname}</Text></div>
               <div className="flex-between"><Text type="secondary" className="fs-11">IPv4</Text>
                 <div className="flex-col gap-2" style={{ alignItems: 'flex-end' }}>
                   {(data.system.ipv4_addresses || [data.system.ip_address]).map((ip: string, i: number) => (
@@ -357,20 +421,25 @@ export default function DashboardView() {
             </div>
           </Card>
 
-          <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">GPU</Text>}>
+          <Card bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 3) }} title={<Text className="fs-13 fw-600">GPU</Text>}>
             <div className="flex-col gap-6">
-              <Text className="fs-11">{data.gpu.model}</Text>
+              <Text className="fs-11 fw-500">{data.gpu.model}</Text>
               {data.gpu.memory_mb > 0 && (
                 <>
-                  <Progress percent={Math.round((data.gpu.memory_used_mb / data.gpu.memory_mb) * 100)} size="small" />
-                  <Text type="secondary" className="fs-10">{(data.gpu.memory_used_mb / 1024).toFixed(1)} / {data.gpu.memory_mb.toFixed(0)} GB</Text>
+                  <Progress
+                    percent={Math.round((data.gpu.memory_used_mb / data.gpu.memory_mb) * 100)}
+                    size="small"
+                  />
+                  <Text type="secondary" className="fs-10">
+                    {(data.gpu.memory_used_mb / 1024).toFixed(1)} / {(data.gpu.memory_mb / 1024).toFixed(1)} GB
+                  </Text>
                 </>
               )}
               <Tag color={data.gpu.is_metal ? 'green' : 'default'} className="fs-10">{data.gpu.is_metal ? 'Metal' : 'GPU'}</Tag>
             </div>
           </Card>
 
-          <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">服务</Text>}>
+          <Card bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 4) }} title={<Text className="fs-13 fw-600">服务</Text>}>
             <div className="flex-col gap-8">
               <div>
                 <div className="flex-between mb-4">

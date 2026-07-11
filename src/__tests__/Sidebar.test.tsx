@@ -102,7 +102,7 @@ describe('Sidebar Component', () => {
     expect(screen.getByTestId('menu')).toBeInTheDocument();
   });
 
-  it('should render all 11 navigation items', () => {
+  it('should render all 12 navigation items', () => {
     renderSidebar();
     const expectedLabels = [
       '首页', 'AI 创作', '项目管理', '分镜', '导出',
@@ -149,8 +149,17 @@ describe('Sidebar Component', () => {
     const user = userEvent.setup();
     renderSidebar({ onNavigate });
 
-    // Click on "设置" text
+    // Click on \"设置\" text
     await user.click(screen.getByText('设置'));
+    expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it('should navigate to dashboard on dashboard menu click', async () => {
+    const onNavigate = vi.fn();
+    const user = userEvent.setup();
+    renderSidebar({ onNavigate });
+
+    await user.click(screen.getByText('仪表盘'));
     expect(onNavigate).toHaveBeenCalled();
   });
 

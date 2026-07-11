@@ -15,13 +15,14 @@
         "title": "愿光传意 AI 漫剧",
         "width": 1400,
         "height": 900,
+        "minWidth": 1000,
+        "minHeight": 700,
         "resizable": true,
         "fullscreen": false,
         "center": true,
         "transparent": false,
         "decorations": true,
         "titleBarStyle": "Transparent",
-        "hiddenTitle": true,
         "backgroundColor": "#0a0a12"
       }
     ],

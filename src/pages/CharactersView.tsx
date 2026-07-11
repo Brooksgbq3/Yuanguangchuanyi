@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Card, Typography, Button, Input, Select, Tag, Table, Empty, Slider, Message, Badge, Space } from '@arco-design/web-react';
-import { IconPlus, IconPoweroff, IconPlayArrow } from '@arco-design/web-react/icon';
+import { IconPlus, IconPoweroff, IconPlayArrow, IconDelete, IconEdit, IconSound } from '@arco-design/web-react/icon';
 import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
@@ -125,21 +125,21 @@ export default function CharactersView() {
   };
 
   const playAudioFromBase64 = (b64: string) => {
-    const audioCtx = new AudioContext();
-    const binaryStr = atob(b64);
-    const bytes = new Uint8Array(binaryStr.length);
-    for (let i = 0; i < binaryStr.length; i++) { bytes[i] = binaryStr.charCodeAt(i); }
-    audioCtx.decodeAudioData(bytes.buffer).then((audioBuffer) => {
-      const source = audioCtx.createBufferSource();
-      source.buffer = audioBuffer;
-      source.connect(audioCtx.destination);
-      source.start(0);
-      source.onended = () => { audioCtx.close(); setPlaying(false); };
-    }).catch((e) => {
-      console.error('解码失败:', e);
-      Message.error('音频解码失败');
+    try {
+      const binaryStr = atob(b64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) { bytes[i] = binaryStr.charCodeAt(i); }
+      const blob = new Blob([bytes], { type: 'audio/mp3' });
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => { URL.revokeObjectURL(url); setPlaying(false); };
+      audio.onerror = () => { URL.revokeObjectURL(url); setPlaying(false); Message.error('音频播放失败'); };
+      audio.play().catch((e) => { URL.revokeObjectURL(url); setPlaying(false); Message.error('播放失败: ' + String(e).slice(0, 50)); });
+    } catch (e) {
+      console.error('播放失败:', e);
+      Message.error('播放失败: ' + String(e).slice(0, 50));
       setPlaying(false);
-    });
+    }
   };
 
   // ─── CosyVoice management ───
@@ -150,7 +150,6 @@ export default function CharactersView() {
       setCvInstalled(result.installed);
       setCvChecked(true);
       if (result.installed) {
-        // Check server status
         const status = await invoke<any>('cosyvoice_status');
         setCvServerStatus(status.status);
       }
@@ -165,7 +164,6 @@ export default function CharactersView() {
     setCvStarting(true);
     try {
       await invoke<any>('cosyvoice_start_server');
-      // Poll until running
       let attempts = 0;
       const poll = setInterval(async () => {
         attempts++;
@@ -200,10 +198,12 @@ export default function CharactersView() {
 
   const renderColorIcon = (_: any, c: any) => (
     <span
-      className="flex-center rounded-8"
+      className="flex-center rounded-6"
       style={{ width: 32, height: 32, fontSize: 14, background: c.color || '#555' }}
     >
-      {c.category === '主角' ? '★' : '●'}
+      <span style={{ color: '#fff', opacity: 0.7, fontSize: 12 }}>
+        {c.name?.charAt(0)?.toUpperCase() || '?'}
+      </span>
     </span>
   );
 
@@ -217,16 +217,15 @@ export default function CharactersView() {
       } else {
         result = await invoke<string>('tts_preview', { voice: c.voice, text: `你好，我是${c.name}`, speed: 1.0, pitch: 0 });
       }
-      const audioCtx = new AudioContext();
       const binaryStr = atob(result);
       const bytes = new Uint8Array(binaryStr.length);
       for (let i = 0; i < binaryStr.length; i++) { bytes[i] = binaryStr.charCodeAt(i); }
-      const audioBuffer = await audioCtx.decodeAudioData(bytes.buffer);
-      const source = audioCtx.createBufferSource();
-      source.buffer = audioBuffer;
-      source.connect(audioCtx.destination);
-      source.start(0);
-      source.onended = () => audioCtx.close();
+      const blob = new Blob([bytes], { type: 'audio/mp3' });
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => URL.revokeObjectURL(url);
+      audio.onerror = () => { URL.revokeObjectURL(url); Message.error('音频播放失败'); };
+      audio.play().catch((e) => { URL.revokeObjectURL(url); Message.error('播放失败: ' + String(e).slice(0, 50)); });
     } catch (e) { /* silent */ }
   };
 
@@ -267,7 +266,7 @@ export default function CharactersView() {
 
       {/* CosyVoice 服务器管理 */}
       {ttsEngine === 'cosyvoice' && (
-        <div className="cosyvoice-server-panel" style={{ background: 'var(--color-fill-2)', borderRadius: 8, padding: '12px 16px', marginBottom: 12 }}>
+        <div className="bg-4 rounded-10" style={{ padding: '12px 16px', marginBottom: 12 }}>
           <div className="flex-between" style={{ marginBottom: 8 }}>
             <Text type="secondary" className="fs-11">CosyVoice 服务器状态</Text>
             <Space>
@@ -313,9 +312,10 @@ export default function CharactersView() {
             <Input value={testText} onChange={setTestText} placeholder="输入试听文本..." className="flex-1" />
             <Button
               type="primary" size="small" onClick={playTest} disabled={playing} loading={playing}
+              icon={playing ? undefined : <IconPlayArrow />}
               style={{ minWidth: 52, height: 36 }}
             >
-              {playing ? '停止' : '试音'}
+              {playing ? '试音中' : '试音'}
             </Button>
           </div>
           <div className="voice-slider-row">
@@ -346,38 +346,40 @@ export default function CharactersView() {
   // ─── Render: add/edit form panel ───
 
   const renderFormPanel = () => (
-    <Card className="add-character-panel" bodyStyle={{ padding: '20px' }}>
+    <Card className="add-character-panel">
       <Title heading={5}>{editingId ? '编辑角色' : '新建角色'}</Title>
-      <div className="import-field">
-        <Text type="secondary" className="fs-11">角色名</Text>
-        <Input value={name} onChange={setName} placeholder="如：林北、小红..." />
-      </div>
-      <div className="import-field">
-        <Text type="secondary" className="fs-11">外貌/性格描述</Text>
-        <TextArea value={desc} onChange={setDesc} placeholder="用于 AI 生图时的外貌/服装/气质描述..." rows={3} />
-      </div>
-      <div className="char-form-row">
-        <div className="char-field">
-          <Text type="secondary" className="fs-11 mb-4 block">分类</Text>
-          <Select value={category} onChange={setCategory} style={{ width: '100%' }}>
-            {categories.map(c => <Option key={c} value={c}>{c}</Option>)}
-          </Select>
+      <div className="flex-col gap-14">
+        <div className="import-field">
+          <Text type="secondary" className="fs-11">角色名</Text>
+          <Input value={name} onChange={setName} placeholder="如：林北、小红..." />
         </div>
-        <div className="char-field">
-          <Text type="secondary" className="fs-11 mb-4 block">主题色</Text>
-          <div className="flex-row gap-8 flex-start">
-            <input
-              type="color" value={color} onChange={e => setColor(e.target.value)}
-              style={{ width: 36, height: 32, border: 'none', borderRadius: 6, cursor: 'pointer', padding: 0, background: 'transparent' }}
-            />
-            <Text type="secondary" className="fs-11">{color}</Text>
+        <div className="import-field">
+          <Text type="secondary" className="fs-11">外貌/性格描述</Text>
+          <TextArea value={desc} onChange={setDesc} placeholder="用于 AI 生图时的外貌/服装/气质描述..." rows={3} />
+        </div>
+        <div className="char-form-row">
+          <div className="char-field">
+            <Text type="secondary" className="fs-11 mb-4 block">分类</Text>
+            <Select value={category} onChange={setCategory} style={{ width: '100%' }}>
+              {categories.map(c => <Option key={c} value={c}>{c}</Option>)}
+            </Select>
+          </div>
+          <div className="char-field">
+            <Text type="secondary" className="fs-11 mb-4 block">主题色</Text>
+            <div className="flex-row gap-8 flex-start">
+              <input
+                type="color" value={color} onChange={e => setColor(e.target.value)}
+                style={{ width: 36, height: 32, border: 'none', borderRadius: 6, cursor: 'pointer', padding: 0, background: 'transparent' }}
+              />
+              <Text type="secondary" className="fs-11">{color}</Text>
+            </div>
           </div>
         </div>
       </div>
 
       {renderVoiceSettings()}
 
-      <div className="import-actions">
+      <div className="import-actions mt-14">
         <Button type="primary" onClick={save} disabled={!name.trim() || !desc.trim()}>
           {editingId ? '保存' : '添加'}
         </Button>
@@ -415,17 +417,17 @@ export default function CharactersView() {
         : <Text type="secondary">—</Text>,
     },
     {
-      title: '操作', width: 120,
+      title: '操作', width: 130,
       render: (_: any, c: any) => (
         <div className="table-actions">
           {c.voice && (
-            <Button type="text" size="mini" title="试音" onClick={() => quickPreview(c)}>▶</Button>
+            <Button type="text" size="mini" icon={<IconSound />} title="试音" onClick={() => quickPreview(c)} />
           )}
-          <Button type="text" size="mini" title="编辑" onClick={() => openEdit(c)}>✏</Button>
+          <Button type="text" size="mini" icon={<IconEdit />} title="编辑" onClick={() => openEdit(c)} />
           <Button
-            type="text" size="mini" title="删除" onClick={() => deleteCharacter(c.id)}
+            type="text" size="mini" icon={<IconDelete />} title="删除" onClick={() => deleteCharacter(c.id)}
             style={{ color: 'var(--color-danger)' }}
-          >✕</Button>
+          />
         </div>
       ),
     },
@@ -444,7 +446,7 @@ export default function CharactersView() {
 
       {showAdd && renderFormPanel()}
 
-      <Card className="characters-table-wrap" bodyStyle={{ padding: 0 }}>
+      <Card className="characters-table-wrap">
         {loading ? (
           <SkeletonLoader type="list" count={5} />
         ) : (
@@ -453,8 +455,8 @@ export default function CharactersView() {
           data={characters}
           rowKey="id"
           pagination={false}
-          border={{ wrapper: false, cell: false }}
-          noDataElement={<Empty description="暂无角色，点击「添加角色」创建" />}
+          border={false}
+          noDataElement={<Empty description="暂无角色，点击添加角色创建" />}
         />
         )}
       </Card>

@@ -576,6 +576,9 @@ fn get_all_ipv4_addresses() -> Vec<String> {
 }
 
 fn get_all_ipv6_addresses() -> Vec<String> {
+    // Only include ::1 (localhost). All other IPv6 addresses (link-local fe80::,
+    // public 2001::, 240e::, etc.) are excluded since LAN communication uses IPv4.
+    // This avoids cluttering the dashboard with irrelevant addresses.
     let mut addrs = Vec::new();
     if let Ok(output) = std::process::Command::new("ifconfig")
         .output()
@@ -590,18 +593,18 @@ fn get_all_ipv6_addresses() -> Vec<String> {
             if !trimmed.starts_with('\t') && !trimmed.starts_with(' ') && trimmed.contains(":") && !trimmed.starts_with("inet") {
                 current_iface = trimmed.split(':').next().unwrap_or("").to_string();
             }
+            // Only collect ::1 from loopback interface, skip all others entirely
             if current_iface == "lo0" || current_iface == "lo" {
-                continue;
-            }
-            if trimmed.starts_with("inet6 ") {
-                let parts: Vec<&str> = trimmed.split_whitespace().collect();
-                if parts.len() >= 2 {
-                    let ip = parts[1].to_string();
-                    // Skip link-local and empty
-                    if !ip.starts_with("fe80") && !ip.is_empty() && !addrs.contains(&ip) {
-                        addrs.push(ip);
+                if trimmed.starts_with("inet6 ") {
+                    let parts: Vec<&str> = trimmed.split_whitespace().collect();
+                    if parts.len() >= 2 {
+                        let ip = parts[1].to_string();
+                        if ip == "::1" && !addrs.contains(&ip) {
+                            addrs.push(ip);
+                        }
                     }
                 }
+                continue;
             }
         }
     }
