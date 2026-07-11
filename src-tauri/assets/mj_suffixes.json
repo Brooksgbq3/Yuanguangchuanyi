@@ -321,6 +321,226 @@
             "图片路径": "uitl\/image\\Snipaste_2025-03-28_15-49-27.png",
             "创建用户": "admin"
         },
+        "赛博朋克动漫": {
+            "版本": "niji 6",
+            "风格提示词": "cyberpunk anime style, neon lights, dark urban, futuristic cityscape, detailed mecha, holographic displays, high contrast, 32k, ultra detailed",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/abc123cyber --sw 100 --stylize 300",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/cyberpunk_anime.png"
+        },
+        "吉卜力风格": {
+            "版本": "niji 6",
+            "风格提示词": "Studio Ghibli style, hand-drawn animation, soft watercolor backgrounds, whimsical, warm color palette, Miyazaki inspired, lush nature, 32k",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/ghibli1 --sw 150 --stylize 400",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/ghibli_style.png"
+        },
+        "新海诚光影": {
+            "版本": "niji 6",
+            "风格提示词": "Makoto Shinkai style, hyper-realistic sky, volumetric lighting, clouds, cinematic composition, dramatic sunsets, anime scenery, 8k",
+            "MJ指令": "--ar 16:9 --style raw --sref https://s.mj.run/shinkai1 --sw 100 --stylize 250",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/shinkai_light.png"
+        },
+        "厚涂插画": {
+            "版本": "niji 6",
+            "风格提示词": "anime thick paint style, oil painting texture, brush strokes, rich layering, painterly, matte painting, high detail, fantasy art, 32k",
+            "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 350",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/thick_paint.png"
+        },
+        "水彩动漫": {
+            "版本": "niji 6",
+            "风格提示词": "watercolor anime style, transparent washes, soft edges, paper texture, pastel colors, gentle lighting, ethereal, dreamy, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 60 --stylize 500",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/watercolor_anime.png"
+        },
+        "复古昭和动漫": {
+            "版本": "niji 6",
+            "风格提示词": "retro Showa era anime, 1980s anime style, cel shaded, hand-drawn, vintage aesthetic, film grain, muted colors, classic anime, 4k",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/retro80s --sw 120 --stylize 200",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/retro_showa.png"
+        },
+        "和风浮世绘": {
+            "版本": "niji 6",
+            "风格提示词": "ukiyo-e anime style, woodblock print, Hokusai inspired, traditional Japanese art, ink wash, bold outlines, flat colors, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sref https://s.mj.run/ukiyoe1 --sw 80 --stylize 400",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/ukiyoe.png"
+        },
+        "韩漫唯美": {
+            "版本": "niji 6",
+            "风格提示词": "webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, beautiful characters, elegant, pastel tones, 32k",
+            "MJ指令": "--ar 1:1 --style raw --sref https://s.mj.run/webtoon1 --sw 100 --stylize 300",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/korean_webtoon.png"
+        },
+        "像素动漫": {
+            "版本": "niji 6",
+            "风格提示词": "pixel art anime style, retro game aesthetic, 16-bit, chibi pixel, RPG character, game sprite, blocky, nostalgic, 4k",
+            "MJ指令": "--ar 1:1 --style raw --sw 50 --stylize 200",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/pixel_anime.png"
+        },
+        "哥特洛丽塔": {
+            "版本": "niji 6",
+            "风格提示词": "gothic lolita anime style, Victorian dress, dark frills, elegant gothic, roses, dark aesthetic, porcelain skin, detailed costume, 32k",
+            "MJ指令": "--ar 4:3 --style raw --sw 100 --stylize 400",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/gothic_lolita.png"
+        },
+        "机甲战斗": {
+            "版本": "niji 6",
+            "风格提示词": "mecha anime style, giant robot, mobile suit, mechanical detail, sci-fi battle, dynamic pose, metal texture, beam weapons, 8k",
+            "MJ指令": "--ar 16:9 --style raw --sw 120 --stylize 250",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/mecha_anime.png"
+        },
+        "魔法少女": {
+            "版本": "niji 6",
+            "风格提示词": "magical girl anime style, sparkles, transformation sequence, colorful, frilly costume, wand, cute, vibrant, starry background, 32k",
+            "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 500",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/magical_girl.png"
+        },
+        "水墨国风": {
+            "版本": "niji 6",
+            "风格提示词": "Chinese ink wash style, sumi-e, brush painting, traditional Chinese art, zen, bamboo, misty mountains, calligraphy lines, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 60 --stylize 350",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/ink_wash.png"
+        },
+        "Q版可爱": {
+            "版本": "niji 6",
+            "风格提示词": "chibi anime style, super deformed, cute proportion, big eyes, small body, adorable, kawaii, soft colors, simple background, 8k",
+            "MJ指令": "--ar 1:1 --style raw --sw 80 --stylize 300",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/chibi_style.png"
+        },
+        "蒸汽波动漫": {
+            "版本": "niji 6",
+            "风格提示词": "vaporwave anime style, retro synthwave, neon grid, pink and blue, 80s aesthetic, retro futurism, glitch art, CRT effect, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 450",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/vaporwave_anime.png"
+        },
+        "白描动漫": {
+            "版本": "niji 6",
+            "风格提示词": "line art anime style, sketch style, clean outlines, black and white, manga panel, ink drawing, minimalist, high contrast, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 50 --stylize 150",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/line_art.png"
+        },
+        "梦幻水彩": {
+            "版本": "niji 6",
+            "风格提示词": "dreamy ethereal anime, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing particles, gentle, romantic, 32k",
+            "MJ指令": "--ar 4:3 --style raw --sw 60 --stylize 600",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/dreamy_ethereal.png"
+        },
+        "黑暗奇幻": {
+            "版本": "niji 6",
+            "风格提示词": "dark fantasy anime style, grim atmosphere, gothic castle, monsters, dark magic, dramatic shadows, blood moon, epic, 32k",
+            "MJ指令": "--ar 16:9 --style raw --sw 120 --stylize 350",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/dark_fantasy.png"
+        },
+        "武侠水墨": {
+            "版本": "niji 6",
+            "风格提示词": "wuxia anime style, martial arts, ancient Chinese, flowing robes, sword fighting, misty mountains, ink wash background, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 300",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/wuxia_anime.png"
+        },
+        "校园青春": {
+            "版本": "niji 6",
+            "风格提示词": "school anime style, Japanese high school, cherry blossoms, uniform, classroom, youthful, bright sunlight, slice of life, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 80 --stylize 250",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/school_anime.png"
+        },
+        "末世废土": {
+            "版本": "niji 6",
+            "风格提示词": "post-apocalyptic anime style, wasteland, ruins, desert, scrappy clothing, survival, dark sky, desolate, gritty, 8k",
+            "MJ指令": "--ar 16:9 --style raw --sw 100 --stylize 300",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/post_apocalyptic.png"
+        },
+        "运动热血": {
+            "版本": "niji 6",
+            "风格提示词": "sports anime style, dynamic action, sweat, intense expression, motion lines, stadium, team uniform, competitive spirit, 8k",
+            "MJ指令": "--ar 4:3 --style raw --sw 100 --stylize 200",
+            "绘图模型": "MJ中转",
+            "生图模式": "普通模式",
+            "最大任务并行数": 3,
+            "抓取频率": 20,
+            "图片路径": "util/image/sports_anime.png"
+        },
         "韩漫7-兽人": {
             "风格提示词": "韩国漫画风格，背景模糊，画面明亮，细腻的线条，带有动漫美学",
             "MJ指令": "--ar 1:1 --style raw --sref https:\/\/s.mj.run\/Y0iaeBOjMdE https:\/\/s.mj.run\/2gKnNfEoG40 https:\/\/s.mj.run\/RgnMO_Rg_hU --profile uti5kgi --sw 100 --stylize 180",

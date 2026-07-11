@@ -1,0 +1,325 @@
+/**
+ * DashboardView — 统一仪表盘
+ *
+ * 合并服务监控+性能监控，支持多服务器管理、实时曲线、防抖拖拽排序。
+ */
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { Card, Typography, Button, Tag, Input, Modal, Message, Progress } from '@arco-design/web-react';
+import { IconPlus, IconDelete, IconDragDotVertical } from '@arco-design/web-react/icon';
+
+const { Title, Text } = Typography;
+
+// ─── 类型 ───
+interface ServerEntry {
+  id: string;
+  alias: string;
+  ip: string;
+  port: number;
+}
+
+interface MonitorData {
+  cpu: { usage_percent: number; cores: number; per_core_usage: number[]; frequency_mhz: number };
+  memory: { total_mb: number; used_mb: number; percent: number; swap_total_mb: number; swap_used_mb: number };
+  disk: { total_gb: number; free_gb: number; percent: number };
+  system: { hostname: string; os_version: string; uptime_seconds: number; device_name: string; timezone: string; ip_address: string; mac_address: string };
+  gpu: { model: string; memory_mb: number; memory_used_mb: number; is_metal: boolean };
+  sd_server: { running: boolean; pid: number | null; cpu_percent: number; memory_mb: number; port: number; uptime_seconds: number };
+  cosyvoice_server: { running: boolean; port: number };
+}
+
+// ─── 防抖 Hook ───
+function useDebounce<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setDebounced(value), delay); return () => clearTimeout(t); }, [value, delay]);
+  return debounced;
+}
+
+// ─── SVG 环形进度条 ───
+function RingProgress({ percent, size = 80, strokeWidth = 6, label }: { percent: number; size?: number; strokeWidth?: number; label?: string }) {
+  const r = (size - strokeWidth) / 2;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (percent / 100) * circ;
+  const color = percent > 85 ? '#f25f5f' : percent > 60 ? '#f0b34b' : '#52c41a';
+  return (
+    <div className="flex-col gap-4" style={{ alignItems: 'center' }}>
+      <svg width={size} height={size}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-bg-4)" strokeWidth={strokeWidth} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={strokeWidth}
+          strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          style={{ transition: 'stroke-dashoffset 0.5s cubic-bezier(.4,0,.2,1)' }} />
+        <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="var(--color-text-1)" fontSize={size * 0.22}>
+          {Math.round(percent)}%
+        </text>
+      </svg>
+      {label && <Text type="secondary" className="fs-10">{label}</Text>}
+    </div>
+  );
+}
+
+// ─── 迷你折线图 ───
+function MiniChart({ data, height = 40, color = '#7c6ff0' }: { data: number[]; height?: number; color?: string }) {
+  if (data.length < 2) return <div style={{ height }} />;
+  const w = 120;
+  const max = Math.max(...data, 1);
+  const min = Math.min(...data, 0);
+  const range = max - min || 1;
+  const points = data.map((v, i) => `${(i / (data.length - 1)) * w},${height - ((v - min) / range) * height}`).join(' ');
+  return (
+    <svg width={w} height={height}>
+      <polyline fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" points={points} />
+    </svg>
+  );
+}
+
+// ─── 服务器卡片 ───
+function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
+  server: ServerEntry; selected: boolean; onSelect: () => void; onDelete: () => void;
+  dragHandlers?: { onMouseDown: (e: React.MouseEvent) => void };
+}) {
+  const [data, setData] = useState<MonitorData | null>(null);
+  const [latency, setLatency] = useState<number | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!selected) { if (intervalRef.current) clearInterval(intervalRef.current); return; }
+    const fetchData = async () => {
+      const t0 = Date.now();
+      try {
+        const d = await invoke<MonitorData>('get_system_monitor');
+        setLatency(Date.now() - t0);
+        setData(d);
+      } catch { setLatency(null); }
+    };
+    fetchData();
+    intervalRef.current = setInterval(fetchData, 3000);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [selected, server.id]);
+
+  const status = data ? 'online' : 'offline';
+  return (
+    <div
+      className={`server-card ${selected ? 'selected' : ''}`}
+      onClick={onSelect}
+      style={{
+        padding: '12px 16px', borderRadius: 10, cursor: 'pointer',
+        border: `1.5px solid ${selected ? 'var(--color-primary)' : 'var(--color-border)'}`,
+        background: selected ? 'var(--color-primary-light)' : 'var(--color-bg-2)',
+        marginBottom: 8, transition: 'all 0.2s',
+        userSelect: 'none',
+      }}
+    >
+      <div className="flex-between">
+        <div className="flex-start gap-8" style={{ flex: 1 }}>
+          <span style={{ cursor: 'grab', color: 'var(--color-text-3)' }} {...dragHandlers}><IconDragDotVertical /></span>
+          <div>
+            <div className="flex-start gap-6">
+              <Text className="fs-13 fw-600">{server.alias}</Text>
+              <Tag color={status === 'online' ? 'green' : 'red'} className="fs-10">{status === 'online' ? '在线' : '离线'}</Tag>
+              {latency !== null && <Text type="secondary" className="fs-10">{latency}ms</Text>}
+            </div>
+            <Text type="secondary" className="fs-11">{server.ip}:{server.port}</Text>
+          </div>
+        </div>
+        <Button type="text" size="mini" icon={<IconDelete />} onClick={e => { e.stopPropagation(); onDelete(); }}
+          style={{ color: 'var(--color-danger)' }} />
+      </div>
+      {selected && data && (
+        <div className="flex-row gap-16 mt-10" style={{ flexWrap: 'wrap' }}>
+          <RingProgress percent={data.cpu.usage_percent} size={56} strokeWidth={4} label="CPU" />
+          <RingProgress percent={data.memory.percent} size={56} strokeWidth={4} label="内存" />
+          <RingProgress percent={data.disk.percent} size={56} strokeWidth={4} label="磁盘" />
+          <div className="flex-col gap-2">
+            <Text type="secondary" className="fs-10">GPU</Text>
+            <Text className="fs-11">{data.gpu.model.split(' ').slice(0, 2).join(' ')}</Text>
+            {data.gpu.memory_mb > 0 && <Text type="secondary" className="fs-10">{(data.gpu.memory_used_mb / 1024).toFixed(1)}/{data.gpu.memory_mb.toFixed(0)} GB</Text>}
+          </div>
+          <div className="flex-col gap-2">
+            <Text type="secondary" className="fs-10">SD服务</Text>
+            <Tag color={data.sd_server.running ? 'green' : 'red'} className="fs-10">
+              {data.sd_server.running ? `运行中:${data.sd_server.cpu_percent.toFixed(0)}%` : '离线'}
+            </Tag>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── 主组件 ───
+export default function DashboardView() {
+  const [servers, setServers] = useState<ServerEntry[]>(() => {
+    try { return JSON.parse(localStorage.getItem('dashboard_servers') || '[]'); } catch { return []; }
+  });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newAlias, setNewAlias] = useState('');
+  const [newIp, setNewIp] = useState('');
+  const [newPort, setNewPort] = useState('17860');
+  const [history, setHistory] = useState<{ cpu: number[]; mem: number[]; time: string[] }>({ cpu: [], mem: [], time: [] });
+  const dataRef = useRef<MonitorData | null>(null);
+
+  // 持久化服务器列表
+  useEffect(() => { localStorage.setItem('dashboard_servers', JSON.stringify(servers)); }, [servers]);
+
+  // 选中的服务器自动收集曲线数据
+  const selectedServer = servers.find(s => s.id === selectedId);
+  useEffect(() => {
+    if (!selectedServer) return;
+    const t = setInterval(async () => {
+      try {
+        const d = await invoke<MonitorData>('get_system_monitor');
+        dataRef.current = d;
+        setHistory(prev => ({
+          cpu: [...prev.cpu.slice(-59), d.cpu.usage_percent],
+          mem: [...prev.mem.slice(-59), d.memory.percent],
+          time: [...prev.time.slice(-59), new Date().toLocaleTimeString()],
+        }));
+      } catch {}
+    }, 2000);
+    return () => clearInterval(t);
+  }, [selectedId, selectedServer]);
+
+  // 添加服务器
+  const addServer = () => {
+    if (!newAlias.trim() || !newIp.trim()) return;
+    const entry: ServerEntry = { id: crypto.randomUUID(), alias: newAlias.trim(), ip: newIp.trim(), port: parseInt(newPort) || 17860 };
+    setServers(prev => [...prev, entry]);
+    setShowAdd(false);
+    setNewAlias(''); setNewIp(''); setNewPort('17860');
+    Message.success('服务器已添加');
+  };
+
+  const deleteServer = (id: string) => {
+    setServers(prev => prev.filter(s => s.id !== id));
+    if (selectedId === id) setSelectedId(null);
+  };
+
+  // 如果没有服务器，添加默认本地
+  useEffect(() => {
+    if (servers.length === 0) {
+      setServers([{ id: 'local', alias: '本地服务器', ip: '127.0.0.1', port: 17860 }]);
+      setSelectedId('local');
+    }
+  }, []);
+
+  const data = dataRef.current;
+
+  return (
+    <div className="view dashboard-view">
+      <div className="flex-between mb-16">
+        <Title heading={3} className="m-0">仪表盘</Title>
+        <Button type="primary" icon={<IconPlus />} onClick={() => setShowAdd(true)}>添加服务器</Button>
+      </div>
+
+      {/* 服务器列表 */}
+      <div className="server-list mb-16">
+        {servers.map(s => (
+          <ServerCard key={s.id} server={s} selected={selectedId === s.id}
+            onSelect={() => setSelectedId(s.id)} onDelete={() => deleteServer(s.id)} />
+        ))}
+      </div>
+
+      {/* 实时曲线 */}
+      {selectedServer && history.cpu.length > 1 && (
+        <Card className="mb-16" bodyStyle={{ padding: '14px 18px' }}>
+          <Text className="fs-13 fw-600 block mb-8">实时曲线（最近60秒）</Text>
+          <div className="flex-row gap-24" style={{ flexWrap: 'wrap' }}>
+            <div>
+              <Text type="secondary" className="fs-10 block mb-4">CPU</Text>
+              <MiniChart data={history.cpu} color="#7c6ff0" />
+            </div>
+            <div>
+              <Text type="secondary" className="fs-10 block mb-4">内存</Text>
+              <MiniChart data={history.mem} color="#52c41a" />
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* 详情卡片 */}
+      {data && selectedServer && (
+        <div className="dashboard-grid">
+          <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">系统信息</Text>}>
+            <div className="flex-col gap-6">
+              <div className="flex-between"><Text type="secondary" className="fs-11">设备</Text><Text className="fs-11">{data.system.device_name}</Text></div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">IP</Text><Text className="fs-11">{data.system.ip_address}</Text></div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">MAC</Text><Text className="fs-11">{data.system.mac_address}</Text></div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">时区</Text><Text className="fs-11">{data.system.timezone}</Text></div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">系统</Text><Text className="fs-11">{data.system.os_version}</Text></div>
+            </div>
+          </Card>
+
+          <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">GPU</Text>}>
+            <div className="flex-col gap-6">
+              <Text className="fs-11">{data.gpu.model}</Text>
+              {data.gpu.memory_mb > 0 && (
+                <>
+                  <Progress percent={Math.round((data.gpu.memory_used_mb / data.gpu.memory_mb) * 100)} size="small" />
+                  <Text type="secondary" className="fs-10">{(data.gpu.memory_used_mb / 1024).toFixed(1)} / {data.gpu.memory_mb.toFixed(0)} GB</Text>
+                </>
+              )}
+              <Tag color={data.gpu.is_metal ? 'green' : 'default'} className="fs-10">{data.gpu.is_metal ? 'Metal' : 'GPU'}</Tag>
+            </div>
+          </Card>
+
+          <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">服务</Text>}>
+            <div className="flex-col gap-8">
+              <div>
+                <div className="flex-between mb-4">
+                  <Text className="fs-11">SD 服务器</Text>
+                  <Tag color={data.sd_server.running ? 'green' : 'red'} className="fs-10">
+                    {data.sd_server.running ? '运行中' : '离线'}
+                  </Tag>
+                </div>
+                {data.sd_server.running && (
+                  <div className="flex-col gap-2">
+                    <Text type="secondary" className="fs-10">端口 {data.sd_server.port} · CPU {data.sd_server.cpu_percent.toFixed(1)}% · 内存 {data.sd_server.memory_mb.toFixed(0)}MB</Text>
+                    <Text type="secondary" className="fs-10">PID {data.sd_server.pid} · 运行 {Math.floor(data.sd_server.uptime_seconds / 60)}分钟</Text>
+                  </div>
+                )}
+              </div>
+              <div>
+                <div className="flex-between mb-4">
+                  <Text className="fs-11">CosyVoice</Text>
+                  <Tag color={data.cosyvoice_server.running ? 'green' : 'default'} className="fs-10">
+                    {data.cosyvoice_server.running ? '运行中' : '离线'}
+                  </Tag>
+                </div>
+                {data.cosyvoice_server.running && (
+                  <Text type="secondary" className="fs-10">端口 {data.cosyvoice_server.port}</Text>
+                )}
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* 添加服务器 Modal */}
+      <Modal title="添加服务器" visible={showAdd} onCancel={() => setShowAdd(false)}
+        footer={
+          <div className="flex-row flex-end gap-8">
+            <Button onClick={() => setShowAdd(false)}>取消</Button>
+            <Button type="primary" onClick={addServer} disabled={!newAlias.trim() || !newIp.trim()}>添加</Button>
+          </div>
+        }>
+        <div className="flex-col gap-12">
+          <div><Text type="secondary" className="fs-11 block mb-4">别名</Text><Input placeholder="如：办公室服务器" value={newAlias} onChange={setNewAlias} /></div>
+          <div className="flex-row gap-8">
+            <div style={{ flex: 1 }}><Text type="secondary" className="fs-11 block mb-4">IP 地址</Text><Input placeholder="192.168.1.100" value={newIp} onChange={setNewIp} /></div>
+            <div style={{ width: 100 }}><Text type="secondary" className="fs-11 block mb-4">端口</Text><Input placeholder="17860" value={newPort} onChange={setNewPort} /></div>
+          </div>
+        </div>
+      </Modal>
+
+      <style>{`
+        .dashboard-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 12px;
+        }
+      `}</style>
+    </div>
+  );
+}

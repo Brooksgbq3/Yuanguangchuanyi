@@ -33,7 +33,7 @@ vi.mock('@arco-design/web-react', () => {
   Layout.Content = (props: any) => React.createElement('div', { 'data-testid': 'content', ...props });
   const Menu = (props: any) => React.createElement('div', { 'data-testid': 'menu', ...props });
   Menu.Item = (props: any) => React.createElement('div', { 'data-testid': 'menu-item', ...props });
-  return { Layout, Menu };
+  return { Layout, Menu, Typography: { Title: (p: any) => React.createElement('div', p), Text: (p: any) => React.createElement('span', p), Paragraph: (p: any) => React.createElement('p', p) } };
 });
 
 // Mock GSAP
@@ -121,6 +121,9 @@ vi.mock('../pages/PerformanceView', () => {
   return { default: () => React.createElement('div', { 'data-testid': 'performance-view' }) };
 });
 
+vi.mock('../pages/DashboardView', () => {
+  return { default: () => React.createElement('div', { 'data-testid': 'dashboard-view' }) };
+});
 vi.mock('../pages/TaskQueueView', () => {
   return {
     default: (props: any) => props.visible ? React.createElement('div', { 'data-testid': 'task-queue' }, '任务队列') : null,

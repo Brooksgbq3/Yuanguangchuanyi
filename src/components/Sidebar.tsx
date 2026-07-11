@@ -28,8 +28,7 @@ const navItems = [
   { key: 'batch', icon: IconStorage, label: '批量处理' },
   { key: 'trash', icon: IconDelete, label: '回收站' },
   { key: 'styles', icon: IconPalette, label: '风格管理' },
-  { key: 'monitor', icon: IconCommand, label: '服务监控' },
-  { key: 'performance', icon: IconCommand, label: '性能监控' },
+  { key: 'dashboard', icon: IconCommand, label: '仪表盘' },
   { key: 'settings', icon: IconSettings, label: '设置' },
 ];
 

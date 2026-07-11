@@ -102,12 +102,12 @@ describe('Sidebar Component', () => {
     expect(screen.getByTestId('menu')).toBeInTheDocument();
   });
 
-  it('should render all 12 navigation items', () => {
+  it('should render all 11 navigation items', () => {
     renderSidebar();
     const expectedLabels = [
       '首页', 'AI 创作', '项目管理', '分镜', '导出',
       '视频分割', '角色', '批量处理', '回收站', '风格管理',
-      '服务监控', '设置',
+      '仪表盘', '设置',
     ];
     expectedLabels.forEach(label => {
       expect(screen.getByText(label)).toBeInTheDocument();

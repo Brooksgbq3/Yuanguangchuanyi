@@ -15,6 +15,7 @@ import SettingsView from './pages/SettingsView';
 import StylePresetsView from './pages/StylePresetsView';
 import VideoSplitterView from './pages/VideoSplitterView';
 import BatchView from './pages/BatchView';
+import DashboardView from './pages/DashboardView';
 import MonitorView from './pages/MonitorView';
 import PerformanceView from './pages/PerformanceView';
 import TaskQueuePanel, { getTasks } from './pages/TaskQueueView';
@@ -47,6 +48,7 @@ function App() {
       case 'styles': return <StylePresetsView />;
       case 'monitor': return <MonitorView />;
       case 'performance': return <PerformanceView />;
+      case 'dashboard': return <DashboardView />;
       case 'settings': return <SettingsView />;
       default: return <HomeView onNavigate={setCurrentView} />;
     }
