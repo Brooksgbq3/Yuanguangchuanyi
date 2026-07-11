@@ -76,6 +76,7 @@ pub fn run() {
             let app_dir = app.path().app_data_dir().unwrap_or_else(|_| PathBuf::from("."));
             std::fs::create_dir_all(&app_dir).ok();
             app.manage(AppState { data_dir: app_dir.clone() });
+            crate::monitor::init_data_dir(app_dir.clone());
             app.manage(server::ServerProcess::new());
             app.manage(discovery::DiscoveryManager::new());
             app.manage(CosyVoiceProcess::new());
@@ -258,6 +259,7 @@ pub fn run() {
             // 服务监控
             commands::get_full_server_status,
             commands::get_system_monitor,
+            commands::get_process_list,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

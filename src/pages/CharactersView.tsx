@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Card, Typography, Button, Input, Select, Tag, Table, Empty, Slider, Message, Badge, Space } from '@arco-design/web-react';
 import { IconPlus, IconPoweroff, IconPlayArrow } from '@arco-design/web-react/icon';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
 const Option = Select.Option;
@@ -65,9 +66,12 @@ export default function CharactersView() {
   const [cvInstalled, setCvInstalled] = useState(false);
   const [cvServerStatus, setCvServerStatus] = useState('stopped');
   const [cvStarting, setCvStarting] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try { setCharacters(await invoke<any[]>('list_characters')); } catch (e) { console.error(e); }
+    setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -441,6 +445,9 @@ export default function CharactersView() {
       {showAdd && renderFormPanel()}
 
       <Card className="characters-table-wrap" bodyStyle={{ padding: 0 }}>
+        {loading ? (
+          <SkeletonLoader type="list" count={5} />
+        ) : (
         <Table
           columns={columns}
           data={characters}
@@ -449,6 +456,7 @@ export default function CharactersView() {
           border={{ wrapper: false, cell: false }}
           noDataElement={<Empty description="暂无角色，点击「添加角色」创建" />}
         />
+        )}
       </Card>
     </div>
   );

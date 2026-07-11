@@ -4,6 +4,14 @@ use sysinfo::{
     ProcessesToUpdate, RefreshKind, System,
 };
 use tokio::task::spawn_blocking;
+use std::path::PathBuf;
+
+/// Thread-local data dir for collect_server_process_info to read server_state
+static DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+pub fn init_data_dir(dir: PathBuf) {
+    let _ = DATA_DIR.set(dir);
+}
 
 // ============================================================
 // Data Structures
@@ -62,6 +70,8 @@ pub struct SystemInfo {
     pub torch_version: String,
     pub launch_time: String,
     pub timezone: String,
+    pub ipv4_addresses: Vec<String>,
+    pub ipv6_addresses: Vec<String>,
     pub ip_address: String,
     pub mac_address: String,
     pub device_name: String,
@@ -278,7 +288,9 @@ pub async fn collect_system_info() -> SystemInfo {
         });
 
         // IP & MAC from system_profiler or ifconfig
-        let ip_address = get_local_ip();
+        let ipv4_addresses = get_all_ipv4_addresses();
+        let ipv6_addresses = get_all_ipv6_addresses();
+        let ip_address = ipv4_addresses.first().cloned().unwrap_or_else(|| "127.0.0.1".into());
         let mac_address = get_mac_address();
 
         SystemInfo {
@@ -291,6 +303,8 @@ pub async fn collect_system_info() -> SystemInfo {
             torch_version: String::new(),  // filled separately
             launch_time: String::new(),    // filled separately
             timezone,
+            ipv4_addresses,
+            ipv6_addresses,
             ip_address,
             mac_address,
             device_name,
@@ -307,6 +321,8 @@ pub async fn collect_system_info() -> SystemInfo {
         torch_version: String::new(),
         launch_time: String::new(),
         timezone: "UTC".into(),
+        ipv4_addresses: vec![],
+        ipv6_addresses: vec![],
         ip_address: String::new(),
         mac_address: String::new(),
         device_name: "unknown".into(),
@@ -393,6 +409,17 @@ pub async fn collect_server_process_info(
 ) -> ServerProcessInfo {
     let name = process_name.to_string();
     spawn_blocking(move || {
+        // First, check Tauri-managed server_state from app_data.json
+        let managed_state = DATA_DIR.get().and_then(|dir| {
+            let path = dir.join("app_data.json");
+            std::fs::read_to_string(&path).ok().and_then(|s| {
+                let data: serde_json::Value = serde_json::from_str(&s).ok()?;
+                let server_state = data.get("server_state")?;
+                let status = server_state.get("status")?.as_str()?;
+                Some(status.to_string())
+            })
+        });
+
         let mut system = System::new_with_specifics(
             RefreshKind::nothing().with_processes(
                 ProcessRefreshKind::everything(),
@@ -430,21 +457,34 @@ pub async fn collect_server_process_info(
                         | sysinfo::ProcessStatus::Idle
                 );
 
-                Some(ServerProcessInfo {
+                ServerProcessInfo {
                     pid: Some(_pid.as_u32()),
                     cpu_percent: cpu,
                     memory_mb: mem_mb,
                     port,
                     running,
                     uptime_seconds: uptime,
-                })
+                }
             }
-            None => None,
+            None => {
+                // Process not found by sysinfo — check managed state for status
+                let running = match managed_state.as_deref() {
+                    Some("running") | Some("starting") => true,
+                    _ => false,
+                };
+                ServerProcessInfo {
+                    pid: None,
+                    cpu_percent: 0.0,
+                    memory_mb: 0.0,
+                    port,
+                    running,
+                    uptime_seconds: 0,
+                }
+            }
         }
     })
     .await
-    .unwrap_or(None)
-    .unwrap_or_else(|| ServerProcessInfo {
+    .unwrap_or_else(|_| ServerProcessInfo {
         pid: None,
         cpu_percent: 0.0,
         memory_mb: 0.0,
@@ -485,37 +525,87 @@ pub async fn collect_all() -> SystemMonitorData {
 // Helper: get local IP address
 // ============================================================
 
-fn get_local_ip() -> String {
-    // Try to get the default route interface IP
+fn get_all_ipv4_addresses() -> Vec<String> {
+    let mut addrs = Vec::new();
+    // Parse ifconfig for all non-loopback interfaces
     if let Ok(output) = std::process::Command::new("ifconfig")
-        .arg("en0")
         .output()
     {
         let stdout = String::from_utf8_lossy(&output.stdout);
+        let mut current_iface = String::new();
         for line in stdout.lines() {
-            let line = line.trim();
-            if line.starts_with("inet ") {
-                let parts: Vec<&str> = line.split_whitespace().collect();
+            let trimmed = line.trim();
+            if trimmed.is_empty() || trimmed.starts_with(" ") {
+                continue;
+            }
+            if !trimmed.starts_with('\t') && !trimmed.starts_with(' ') && trimmed.contains(":") && !trimmed.starts_with("inet") {
+                current_iface = trimmed.split(':').next().unwrap_or("").to_string();
+            }
+            if current_iface == "lo0" || current_iface == "lo" {
+                continue;
+            }
+            if trimmed.starts_with("inet ") {
+                let parts: Vec<&str> = trimmed.split_whitespace().collect();
                 if parts.len() >= 2 {
-                    return parts[1].to_string();
+                    let ip = parts[1].to_string();
+                    if !addrs.contains(&ip) {
+                        addrs.push(ip);
+                    }
                 }
             }
         }
     }
     // Fallback
-    if let Ok(output) = std::process::Command::new("ipconfig")
-        .args(["getifaddr", "en0"])
-        .output()
-    {
-        if output.status.success() {
-            let addr =
-                String::from_utf8_lossy(&output.stdout).trim().to_string();
-            if !addr.is_empty() {
-                return addr;
+    if addrs.is_empty() {
+        if let Ok(output) = std::process::Command::new("ipconfig")
+            .args(["getifaddr", "en0"])
+            .output()
+        {
+            if output.status.success() {
+                let addr = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                if !addr.is_empty() && !addrs.contains(&addr) {
+                    addrs.push(addr);
+                }
             }
         }
     }
-    "127.0.0.1".into()
+    if addrs.is_empty() {
+        addrs.push("127.0.0.1".into());
+    }
+    addrs
+}
+
+fn get_all_ipv6_addresses() -> Vec<String> {
+    let mut addrs = Vec::new();
+    if let Ok(output) = std::process::Command::new("ifconfig")
+        .output()
+    {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let mut current_iface = String::new();
+        for line in stdout.lines() {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if !trimmed.starts_with('\t') && !trimmed.starts_with(' ') && trimmed.contains(":") && !trimmed.starts_with("inet") {
+                current_iface = trimmed.split(':').next().unwrap_or("").to_string();
+            }
+            if current_iface == "lo0" || current_iface == "lo" {
+                continue;
+            }
+            if trimmed.starts_with("inet6 ") {
+                let parts: Vec<&str> = trimmed.split_whitespace().collect();
+                if parts.len() >= 2 {
+                    let ip = parts[1].to_string();
+                    // Skip link-local and empty
+                    if !ip.starts_with("fe80") && !ip.is_empty() && !addrs.contains(&ip) {
+                        addrs.push(ip);
+                    }
+                }
+            }
+        }
+    }
+    addrs
 }
 
 fn get_mac_address() -> String {

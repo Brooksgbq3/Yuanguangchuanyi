@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Card, Typography, Button, Empty, Message } from '@arco-design/web-react';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
 
@@ -13,9 +14,12 @@ export default function ExportView({ showToast }: ExportViewProps) {
   const [selectedStory, setSelectedStory] = useState<string | null>(null);
   const [scenes, setScenes] = useState<any[]>([]);
   const [exporting, setExporting] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try { setStories(await invoke<any[]>('list_stories')); } catch (e) { console.error(e); }
+    setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -66,7 +70,10 @@ export default function ExportView({ showToast }: ExportViewProps) {
       <Title heading={3}>导出</Title>
       <Text type="secondary" style={{ color: 'var(--color-text-3)', fontSize: 14, marginBottom: 20, display: 'block' }}>选择故事，导出分镜为视频</Text>
       <div className="story-list">
-        {stories.map(s => (
+        {loading ? (
+          <SkeletonLoader type="card" count={4} />
+        ) : (
+          stories.map(s => (
           <Card key={s.id} className="story-card" hoverable bodyStyle={{ padding: '20px' }}
             onClick={() => loadScenes(s.id)}>
             <Title heading={5} style={{ margin: 0 }}>{s.title}</Title>
@@ -74,8 +81,8 @@ export default function ExportView({ showToast }: ExportViewProps) {
               场景: {s.scenes?.length || 0}
             </Text>
           </Card>
-        ))}
-        {stories.length === 0 && <Empty description="暂无故事" />}
+        )))}
+        {!loading && stories.length === 0 && <Empty description="暂无故事" />}
       </div>
     </div>
   );

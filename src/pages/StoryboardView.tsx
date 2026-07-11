@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Card, Typography, Button, Select, Tag, Table, Empty, Input, Message, Progress } from '@arco-design/web-react';
 import { IconEdit, IconDownload } from '@arco-design/web-react/icon';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
 
@@ -47,15 +48,18 @@ export default function StoryboardView() {
   const [genTimers, setGenTimers] = useState<Record<string, number>>({});
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [showSubtitleEditor, setShowSubtitleEditor] = useState(false);
+  const [storiesLoading, setStoriesLoading] = useState(true);
 
   // ─── 数据加载 ───
   const load = useCallback(async () => {
+    setStoriesLoading(true);
     try { setStories(await invoke<any[]>('list_stories')); } catch (e) { console.error(e); }
     const pendingId = localStorage.getItem('pending_storyboard');
     if (pendingId) {
       localStorage.removeItem('pending_storyboard');
       setTimeout(() => loadScenes(pendingId), 100);
     }
+    setStoriesLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -494,6 +498,10 @@ export default function StoryboardView() {
         选择一个故事，进入它的分镜编辑界面
       </Text>
       <div className="story-list">
+        {storiesLoading ? (
+          <SkeletonLoader type="card" count={4} />
+        ) : (
+          <>
         {stories.map(story => (
           <Card key={story.id} className="story-card" hoverable
             bodyStyle={{ padding: '20px' }}
@@ -511,6 +519,8 @@ export default function StoryboardView() {
           </Card>
         ))}
         {stories.length === 0 && <Empty description="还没有故事，先去创建故事" />}
+        </>
+        )}
       </div>
     </div>
   );

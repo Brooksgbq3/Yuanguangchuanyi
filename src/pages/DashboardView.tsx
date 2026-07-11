@@ -5,8 +5,9 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Card, Typography, Button, Tag, Input, Modal, Message, Progress } from '@arco-design/web-react';
+import { Card, Typography, Button, Tag, Input, Modal, Message, Progress, Table } from '@arco-design/web-react';
 import { IconPlus, IconDelete, IconDragDotVertical } from '@arco-design/web-react/icon';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
 
@@ -22,10 +23,17 @@ interface MonitorData {
   cpu: { usage_percent: number; cores: number; per_core_usage: number[]; frequency_mhz: number };
   memory: { total_mb: number; used_mb: number; percent: number; swap_total_mb: number; swap_used_mb: number };
   disk: { total_gb: number; free_gb: number; percent: number };
-  system: { hostname: string; os_version: string; uptime_seconds: number; device_name: string; timezone: string; ip_address: string; mac_address: string };
+  system: { hostname: string; os_version: string; uptime_seconds: number; device_name: string; timezone: string; ip_address: string; ipv4_addresses: string[]; ipv6_addresses: string[]; mac_address: string };
   gpu: { model: string; memory_mb: number; memory_used_mb: number; is_metal: boolean };
   sd_server: { running: boolean; pid: number | null; cpu_percent: number; memory_mb: number; port: number; uptime_seconds: number };
   cosyvoice_server: { running: boolean; port: number };
+}
+
+interface ProcessEntry {
+  name: string;
+  pid: number;
+  cpu_percent: number;
+  memory_mb: number;
 }
 
 // ─── 防抖 Hook ───
@@ -36,13 +44,13 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // ─── SVG 环形进度条 ───
-function RingProgress({ percent, size = 80, strokeWidth = 6, label }: { percent: number; size?: number; strokeWidth?: number; label?: string }) {
+function RingProgress({ percent, size = 80, strokeWidth = 6, label, onClick }: { percent: number; size?: number; strokeWidth?: number; label?: string; onClick?: () => void }) {
   const r = (size - strokeWidth) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (percent / 100) * circ;
   const color = percent > 85 ? '#f25f5f' : percent > 60 ? '#f0b34b' : '#52c41a';
   return (
-    <div className="flex-col gap-4" style={{ alignItems: 'center' }}>
+    <div className="flex-col gap-4" style={{ alignItems: 'center', cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
       <svg width={size} height={size}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-bg-4)" strokeWidth={strokeWidth} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={strokeWidth}
@@ -73,6 +81,73 @@ function MiniChart({ data, height = 40, color = '#7c6ff0' }: { data: number[]; h
   );
 }
 
+// ─── 内存详情 Modal ───
+function MemoryDetailModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const [processes, setProcesses] = useState<ProcessEntry[]>([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const fetchProcesses = useCallback(async () => {
+    try {
+      const data = await invoke<ProcessEntry[]>('get_process_list');
+      setProcesses(data);
+    } catch (e) {
+      console.error('获取进程列表失败', e);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (visible) {
+      fetchProcesses();
+      intervalRef.current = setInterval(fetchProcesses, 3000);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [visible, fetchProcesses]);
+
+  const filtered = processes.filter(p =>
+    p.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <Modal
+      title="内存占用详情"
+      visible={visible}
+      onCancel={onClose}
+      footer={null}
+      style={{ width: 700 }}
+    >
+      <div style={{ marginBottom: 12 }}>
+        <Input.Search
+          placeholder="搜索进程名..."
+          value={search}
+          onChange={setSearch}
+          allowClear
+        />
+      </div>
+      <Table
+        data={filtered}
+        loading={loading}
+        pagination={{ pageSize: 20, size: 'small' }}
+        scroll={{ y: 400 }}
+        columns={[
+          { title: '进程名', dataIndex: 'name', ellipsis: true, width: 250 },
+          { title: 'PID', dataIndex: 'pid', width: 80 },
+          { title: 'CPU%', dataIndex: 'cpu_percent', width: 80, render: (v: number) => `${v.toFixed(1)}%` },
+          { title: '内存 (MB)', dataIndex: 'memory_mb', width: 120, sorter: (a: ProcessEntry, b: ProcessEntry) => a.memory_mb - b.memory_mb, render: (v: number) => v.toFixed(1) },
+        ]}
+        rowKey="pid"
+      />
+      <Text type="secondary" style={{ fontSize: 10, marginTop: 8, display: 'block' }}>
+        每 3 秒自动刷新 · 共 {processes.length} 个进程
+      </Text>
+    </Modal>
+  );
+}
+
 // ─── 服务器卡片 ───
 function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
   server: ServerEntry; selected: boolean; onSelect: () => void; onDelete: () => void;
@@ -80,6 +155,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
 }) {
   const [data, setData] = useState<MonitorData | null>(null);
   const [latency, setLatency] = useState<number | null>(null);
+  const [memModalVisible, setMemModalVisible] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -97,7 +173,14 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, [selected, server.id]);
 
-  const status = data ? 'online' : 'offline';
+  // Determine server status from data
+  const getServerStatus = () => {
+    if (!data) return { label: '离线', color: 'red' as const, dot: '●' };
+    if (data.sd_server.running || data.cosyvoice_server.running) return { label: '运行中', color: 'green' as const, dot: '●' };
+    return { label: '就绪', color: 'green' as const, dot: '●' };
+  };
+  const statusInfo = getServerStatus();
+
   return (
     <div
       className={`server-card ${selected ? 'selected' : ''}`}
@@ -116,7 +199,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
           <div>
             <div className="flex-start gap-6">
               <Text className="fs-13 fw-600">{server.alias}</Text>
-              <Tag color={status === 'online' ? 'green' : 'red'} className="fs-10">{status === 'online' ? '在线' : '离线'}</Tag>
+              <Tag color={statusInfo.color} className="fs-10">{statusInfo.dot} {statusInfo.label}</Tag>
               {latency !== null && <Text type="secondary" className="fs-10">{latency}ms</Text>}
             </div>
             <Text type="secondary" className="fs-11">{server.ip}:{server.port}</Text>
@@ -128,7 +211,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
       {selected && data && (
         <div className="flex-row gap-16 mt-10" style={{ flexWrap: 'wrap' }}>
           <RingProgress percent={data.cpu.usage_percent} size={56} strokeWidth={4} label="CPU" />
-          <RingProgress percent={data.memory.percent} size={56} strokeWidth={4} label="内存" />
+          <RingProgress percent={data.memory.percent} size={56} strokeWidth={4} label="内存" onClick={() => setMemModalVisible(true)} />
           <RingProgress percent={data.disk.percent} size={56} strokeWidth={4} label="磁盘" />
           <div className="flex-col gap-2">
             <Text type="secondary" className="fs-10">GPU</Text>
@@ -137,12 +220,13 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
           </div>
           <div className="flex-col gap-2">
             <Text type="secondary" className="fs-10">SD服务</Text>
-            <Tag color={data.sd_server.running ? 'green' : 'red'} className="fs-10">
-              {data.sd_server.running ? `运行中:${data.sd_server.cpu_percent.toFixed(0)}%` : '离线'}
+            <Tag color={data.sd_server.running ? 'green' : 'default'} className="fs-10">
+              {data.sd_server.running ? `运行中 ${data.sd_server.cpu_percent.toFixed(0)}%` : '离线'}
             </Tag>
           </div>
         </div>
       )}
+      <MemoryDetailModal visible={memModalVisible} onClose={() => setMemModalVisible(false)} />
     </div>
   );
 }
@@ -158,6 +242,7 @@ export default function DashboardView() {
   const [newIp, setNewIp] = useState('');
   const [newPort, setNewPort] = useState('17860');
   const [history, setHistory] = useState<{ cpu: number[]; mem: number[]; time: string[] }>({ cpu: [], mem: [], time: [] });
+  const [loading, setLoading] = useState(true);
   const dataRef = useRef<MonitorData | null>(null);
 
   // 持久化服务器列表
@@ -167,16 +252,18 @@ export default function DashboardView() {
   const selectedServer = servers.find(s => s.id === selectedId);
   useEffect(() => {
     if (!selectedServer) return;
+    setLoading(true);
     const t = setInterval(async () => {
       try {
         const d = await invoke<MonitorData>('get_system_monitor');
         dataRef.current = d;
+        setLoading(false);
         setHistory(prev => ({
           cpu: [...prev.cpu.slice(-59), d.cpu.usage_percent],
           mem: [...prev.mem.slice(-59), d.memory.percent],
           time: [...prev.time.slice(-59), new Date().toLocaleTimeString()],
         }));
-      } catch {}
+      } catch { setLoading(false); }
     }, 2000);
     return () => clearInterval(t);
   }, [selectedId, selectedServer]);
@@ -221,6 +308,11 @@ export default function DashboardView() {
         ))}
       </div>
 
+      {/* 加载骨架屏 */}
+      {loading && !data && selectedServer && (
+        <SkeletonLoader type="card" count={3} />
+      )}
+
       {/* 实时曲线 */}
       {selectedServer && history.cpu.length > 1 && (
         <Card className="mb-16" bodyStyle={{ padding: '14px 18px' }}>
@@ -244,7 +336,21 @@ export default function DashboardView() {
           <Card bodyStyle={{ padding: '14px 18px' }} title={<Text className="fs-13 fw-600">系统信息</Text>}>
             <div className="flex-col gap-6">
               <div className="flex-between"><Text type="secondary" className="fs-11">设备</Text><Text className="fs-11">{data.system.device_name}</Text></div>
-              <div className="flex-between"><Text type="secondary" className="fs-11">IP</Text><Text className="fs-11">{data.system.ip_address}</Text></div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">IPv4</Text>
+                <div className="flex-col gap-2" style={{ alignItems: 'flex-end' }}>
+                  {(data.system.ipv4_addresses || [data.system.ip_address]).map((ip: string, i: number) => (
+                    <Text key={i} className="fs-11">{ip}</Text>
+                  ))}
+                </div>
+              </div>
+              <div className="flex-between"><Text type="secondary" className="fs-11">IPv6</Text>
+                <div className="flex-col gap-2" style={{ alignItems: 'flex-end' }}>
+                  {(data.system.ipv6_addresses || []).length > 0
+                    ? data.system.ipv6_addresses.map((ip: string, i: number) => <Text key={i} className="fs-11">{ip}</Text>)
+                    : <Text className="fs-11">无</Text>
+                  }
+                </div>
+              </div>
               <div className="flex-between"><Text type="secondary" className="fs-11">MAC</Text><Text className="fs-11">{data.system.mac_address}</Text></div>
               <div className="flex-between"><Text type="secondary" className="fs-11">时区</Text><Text className="fs-11">{data.system.timezone}</Text></div>
               <div className="flex-between"><Text type="secondary" className="fs-11">系统</Text><Text className="fs-11">{data.system.os_version}</Text></div>
@@ -269,7 +375,7 @@ export default function DashboardView() {
               <div>
                 <div className="flex-between mb-4">
                   <Text className="fs-11">SD 服务器</Text>
-                  <Tag color={data.sd_server.running ? 'green' : 'red'} className="fs-10">
+                  <Tag color={data.sd_server.running ? 'green' : 'default'} className="fs-10">
                     {data.sd_server.running ? '运行中' : '离线'}
                   </Tag>
                 </div>

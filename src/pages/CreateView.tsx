@@ -47,9 +47,9 @@ export default function CreateView() {
     invoke<StylePreset[]>('list_style_presets').then(setStylePresets).catch(() => {});
   }, []);
 
-  // 当模型改变时，如果不是 midjourney，清除风格选择
+  // 当模型改变时，如果当前选择的风格不兼容，清除
   useEffect(() => {
-    if (model !== 'midjourney' && model !== 'mj') {
+    if (model !== 'midjourney' && model !== 'mj' && model !== 'local_sd') {
       setSelectedStyle(undefined);
     }
   }, [model]);
@@ -125,6 +125,7 @@ export default function CreateView() {
           cfgScale: null,
           seed: -1,
           asyncMode: false,
+          styleName: selectedStyle || null,
         });
         try {
           const parsed = JSON.parse(result);
@@ -278,18 +279,21 @@ export default function CreateView() {
               </Select>
             </div>
 
-            {/* 风格选择（仅 Midjourney 模型显示） */}
-            {(model === 'midjourney' || model === 'mj') && (
+            {/* 风格选择（所有模型均可选，自动过滤适配的风格） */}
+            {(model === 'midjourney' || model === 'mj' || model === 'local_sd') && (
               <div className="mb-16">
                 <Text type="secondary" className="fs-11 block mb-6">风格预设</Text>
                 <Select
                   value={selectedStyle}
                   onChange={setSelectedStyle}
                   style={{ width: '100%' }}
-                  placeholder="选择风格（可选）"
+                  placeholder="选择风格后自动优化提示词"
                   allowClear
                 >
-                  {stylePresets.map(p => (
+                  {stylePresets.filter(p => {
+                    if (model === 'local_sd') return p.model === 'sd' || p.name.startsWith('AnythingV5');
+                    return true; // MJ 模型显示所有
+                  }).map(p => (
                     <Select.Option key={p.name} value={p.name}>{p.name}</Select.Option>
                   ))}
                 </Select>

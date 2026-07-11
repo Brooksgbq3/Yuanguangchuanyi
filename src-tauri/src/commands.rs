@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 use tauri::State;
+use serde::{Serialize, Deserialize};
 use crate::AppState;
 use crate::data::AppData;
 use crate::server::{ServerState, ServerMetrics, SystemMetrics, FullServerStatus, ModelInfo, ModelList, GenParams, ServerProcess};
@@ -8,6 +9,7 @@ use crate::cosyvoice::{CosyVoiceState, CosyVoiceCheckResult, CosyVoiceProcess};
 use crate::api::{GenerateRequest, GenerateResponse, StoryboardFrame, providers};
 use crate::api::storyboard::{Character, Story, StoryMode, Scene, StylePreset, TrashItem};
 use crate::project::{Project, SrtEntry};
+use sysinfo::{System, ProcessRefreshKind, RefreshKind};
 
 fn load(state: &AppState) -> AppData {
     let path = state.data_dir.join("app_data.json");
@@ -2074,6 +2076,46 @@ except Exception as e:
 pub async fn get_system_monitor() -> Result<crate::monitor::SystemMonitorData, String> {
     let data = crate::monitor::collect_all().await;
     Ok(data)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProcessEntry {
+    pub name: String,
+    pub pid: u32,
+    pub cpu_percent: f64,
+    pub memory_mb: f64,
+}
+
+/// Get all processes sorted by memory usage (descending)
+#[tauri::command]
+pub async fn get_process_list() -> Result<Vec<ProcessEntry>, String> {
+    let entries = tokio::task::spawn_blocking(|| {
+        let mut system = System::new_with_specifics(
+            RefreshKind::nothing().with_processes(
+                ProcessRefreshKind::everything(),
+            ),
+        );
+
+        let mut processes: Vec<ProcessEntry> = system
+            .processes()
+            .iter()
+            .map(|(pid, proc)| ProcessEntry {
+                name: proc.name().to_string_lossy().to_string(),
+                pid: pid.as_u32(),
+                cpu_percent: proc.cpu_usage() as f64,
+                memory_mb: proc.memory() as f64 / 1024.0,
+            })
+            .collect();
+
+        // Sort by memory descending
+        processes.sort_by(|a, b| b.memory_mb.partial_cmp(&a.memory_mb).unwrap_or(std::cmp::Ordering::Equal));
+        processes.truncate(200); // Return top 200 processes
+        processes
+    })
+    .await
+    .map_err(|e| format!("获取进程列表失败: {}", e))?;
+
+    Ok(entries)
 }
 
 fn get_hostname() -> String {

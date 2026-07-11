@@ -3,6 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { Card, Typography, Button, Input, Tag, Empty, Message, Modal } from '@arco-design/web-react';
 import { IconPlus, IconDelete, IconUpload, IconCopy, IconExport, IconImport, IconPen } from '@arco-design/web-react/icon';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
 const TextArea = Input.TextArea;
@@ -64,6 +65,7 @@ export default function StoryView() {
   const [importing, setImporting] = useState(false);
   const [newProjectId, setNewProjectId] = useState<string | null>(null);
   const [recentStories, setRecentStories] = useState<Array<{ id: string; title: string }>>([]);
+  const [loading, setLoading] = useState(true);
 
   // 重命名 Modal
   const [renameVisible, setRenameVisible] = useState(false);
@@ -85,6 +87,7 @@ export default function StoryView() {
   };
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const ps = await invoke<any[]>('list_projects');
       setProjects(ps.map(p => ({
@@ -93,6 +96,7 @@ export default function StoryView() {
         images_count: p.images?.length || 0,
       })));
     } catch (e) { console.error(e); }
+    setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -495,12 +499,18 @@ export default function StoryView() {
 
       {/* 工程列表 */}
       <div className="story-list">
+        {loading ? (
+          <SkeletonLoader type="card" count={6} />
+        ) : (
+          <>
         {filtered.length === 0 && (
           <Empty
             description={search ? '未找到匹配的工程' : '暂无工程，点击「新建」或「导入 .ygcy」开始'}
           />
         )}
         {filtered.map(p => renderStoryCard(p))}
+        </>
+        )}
       </div>
     </div>
   );
