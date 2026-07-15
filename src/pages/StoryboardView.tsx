@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Card, Typography, Button, Select, Tag, Table, Empty, Input, Message, Progress } from '@arco-design/web-react';
 import { IconEdit, IconDownload } from '@arco-design/web-react/icon';
+import { addGenerationTask } from './TaskQueueView';
 import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
@@ -124,7 +125,7 @@ export default function StoryboardView() {
       setSmartProgress(30);
 
       const result = await invoke<string>('smart_storyboard', {
-        apiKey, content: allContent.slice(0, 8000),
+        content: allContent.slice(0, 8000),
       });
 
       setSmartProgress(70);
@@ -255,9 +256,20 @@ export default function StoryboardView() {
       if (!scene) continue;
 
       await updateScene(sceneId, 'status', 'Generating');
+
+      // 写入任务队列
+      const prompt = scene.prompt || scene.content?.slice(0, 200) || '';
+      const taskId = await addGenerationTask(prompt, {
+        source: 'storyboard',
+        storyId: selectedStory.id,
+        storyTitle: selectedStory.title,
+        sceneNumber: scenes.findIndex(s => s.id === sceneId) + 1,
+        taskType: 'text2img',
+      }).catch(() => null);
+
       try {
         const result = await invoke<string>('sd_generate', {
-          prompt: scene.prompt || scene.content?.slice(0, 200) || '',
+          prompt,
           negativePrompt: null,
           steps: null, width: null, height: null,
           cfgScale: null, seed: -1, asyncMode: false,
@@ -269,8 +281,20 @@ export default function StoryboardView() {
           if (parsed.images?.[0]) {
             await updateScene(sceneId, 'image_path', `data:image/png;base64,${parsed.images[0]}`);
             await updateScene(sceneId, 'status', 'Done');
+            // 自动保存到磁盘
+            if (taskId) {
+              invoke('save_generated_image', {
+                prompt,
+                imageData: parsed.images[0],
+                taskId,
+                paramsJson: JSON.stringify({ model: 'local_sd', source: 'storyboard' }),
+              }).catch(() => {});
+            }
           } else {
             await updateScene(sceneId, 'status', 'Failed');
+            if (taskId) {
+              invoke('update_generation_task', { id: taskId, status: 'failed', error: 'no image in response' }).catch(() => {});
+            }
           }
         } catch {
           await updateScene(sceneId, 'status', 'Failed');

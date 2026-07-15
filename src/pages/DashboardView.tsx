@@ -207,7 +207,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
 
   return (
     <div
-      className={`server-card ${selected ? 'selected' : ''}`}
+      className={`server-card ${selected ? 'selected' : ''} hover-up`}
       onClick={onSelect}
       style={{
         padding: '12px 16px', borderRadius: 10, cursor: 'pointer',
@@ -234,7 +234,7 @@ function ServerCard({ server, selected, onSelect, onDelete, dragHandlers }: {
           style={{ color: 'var(--color-danger)' }} />
       </div>
       {selected && data && (
-        <div className="flex-row gap-16 mt-10" style={{ flexWrap: 'wrap' }}>
+        <div className="flex-row gap-16 mt-10" style={{ flexWrap: 'wrap', minHeight: 120 }}>
           <RingProgress percent={data.cpu.usage_percent} size={56} strokeWidth={4} label="CPU" />
           <RingProgress percent={data.memory.percent} size={56} strokeWidth={4} label="内存" onClick={() => setMemModalVisible(true)} />
           <RingProgress percent={data.disk.percent} size={56} strokeWidth={4} label="磁盘" />
@@ -365,7 +365,7 @@ export default function DashboardView() {
 
       {/* 实时曲线 - 骨架屏，首次数据到达后渐入 */}
       {selectedServer && (
-        <Card className="mb-16" bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 1) }}>
+        <Card className="mb-16" bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 1) }} style={{ minHeight: 80 }}>
           <Text className="fs-13 fw-600 block mb-8">实时曲线（最近60秒）</Text>
           {!chartReady ? (
             <div className="flex-row gap-24" style={{ flexWrap: 'wrap' }}>
@@ -397,7 +397,7 @@ export default function DashboardView() {
       {/* 详情卡片 */}
       {data && selectedServer && (
         <div className="dashboard-grid">
-          <Card bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 2) }} title={<Text className="fs-13 fw-600">系统信息</Text>}>
+          <Card className="hover-up" bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 2) }} title={<Text className="fs-13 fw-600">系统信息</Text>} style={{ minHeight: 120 }}>
             <div className="flex-col gap-6">
               <div className="flex-between"><Text type="secondary" className="fs-11">设备</Text><Text className="fs-11 fw-500">{data.system.device_name || data.system.hostname}</Text></div>
               <div className="flex-between"><Text type="secondary" className="fs-11">IPv4</Text>
@@ -421,7 +421,7 @@ export default function DashboardView() {
             </div>
           </Card>
 
-          <Card bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 3) }} title={<Text className="fs-13 fw-600">GPU</Text>}>
+          <Card className="hover-up" bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 3) }} title={<Text className="fs-13 fw-600">GPU</Text>} style={{ minHeight: 120 }}>
             <div className="flex-col gap-6">
               <Text className="fs-11 fw-500">{data.gpu.model}</Text>
               {data.gpu.memory_mb > 0 && (
@@ -439,7 +439,7 @@ export default function DashboardView() {
             </div>
           </Card>
 
-          <Card bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 4) }} title={<Text className="fs-13 fw-600">服务</Text>}>
+          <Card className="hover-up" bodyStyle={{ padding: '14px 18px', ...fadeInStyle(visible, 4) }} title={<Text className="fs-13 fw-600">服务</Text>} style={{ minHeight: 120 }}>
             <div className="flex-col gap-8">
               <div>
                 <div className="flex-between mb-4">

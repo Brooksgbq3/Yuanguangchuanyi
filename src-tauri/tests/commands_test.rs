@@ -2,6 +2,7 @@ use app_lib::data::AppData;
 use app_lib::AppState;
 use app_lib::commands;
 use app_lib::project::Project;
+use app_lib::db;
 
 // ============================================================
 // Helper: create a temporary AppState for testing
@@ -761,4 +762,211 @@ fn append_chunk(data: &mut Vec<u8>, chunk_type: &[u8], chunk_data: &[u8]) {
     let mut hasher = Hasher::new();
     hasher.update(&crc_data);
     data.extend_from_slice(&hasher.finalize().to_be_bytes());
+}
+
+// ============================================================
+// 持久化测试：模拟切换页面（从文件重读）
+// ============================================================
+
+/// 测试图片数据在 SQLite 中持久化后读取
+#[test]
+fn test_image_persistence() {
+    let (_tmp, state) = create_test_state();
+    use app_lib::db::Database;
+    use app_lib::db::ImageResult;
+    let db = Database::open(&state.data_dir).unwrap();
+
+    // 1. 插入图片记录
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64;
+    let png_bytes = create_minimal_png();
+
+    // 写图片文件
+    let images_dir = state.data_dir.join("saved_images");
+    std::fs::create_dir_all(&images_dir).unwrap();
+    let file_path = images_dir.join("test_0001.png");
+    std::fs::write(&file_path, &png_bytes).unwrap();
+
+    let record = ImageResult {
+        id: 0,
+        task_id: None,
+        prompt: "test prompt".into(),
+        params_json: None,
+        file_path: file_path.to_string_lossy().to_string(),
+        file_size: Some(png_bytes.len() as i64),
+        created_at: now,
+    };
+    let inserted_id = db::insert_image_record(&db, &record).unwrap();
+    assert!(inserted_id > 0);
+
+    // 2. 模拟切换页面（新建连接重读）
+    let db2 = Database::open(&state.data_dir).unwrap();
+    let records = db::list_image_records(&db2, 100, 0).unwrap();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].prompt, "test prompt");
+    assert_eq!(records[0].id, inserted_id);
+
+    // 3. 验证图片文件还在
+    assert!(std::path::Path::new(&records[0].file_path).exists());
+}
+
+/// 测试故事+分镜数据持久化
+#[test]
+fn test_storyboard_data_persistence() {
+    use app_lib::api::storyboard::{Scene, SceneStatus, Story, StoryMode};
+    let (_tmp, state) = create_test_state();
+    let data_dir = &state.data_dir;
+
+    // 1. 创建故事
+    let story = Story::new("测试故事".into(), None, "内容".into(), StoryMode::ThirdPerson);
+    let mut d: crate::AppData = serde_json::from_str("{}").unwrap_or_default();
+    d.stories.push(story.clone());
+    {
+        let path = data_dir.join("app_data.json");
+        let json = serde_json::to_string_pretty(&d).unwrap();
+        std::fs::write(&path, &json).unwrap();
+    }
+
+    // 2. 添加分镜场景
+    let scenes = vec![Scene {
+        id: "s1".into(),
+        scene_number: 1,
+        chapter: 1,
+        title: Some("第一幕".into()),
+        content: "开场内容".into(),
+        prompt: "a test scene".into(),
+        original_prompt: String::new(),
+        characters: vec![],
+        narrator_text: None,
+        dialogue: vec![],
+        style: None,
+        image_path: None,
+        subtitles: None,
+        subtitles_formatted: None,
+        status: SceneStatus::Done,
+    }];
+
+    // 通过 app_data.json 直接写入（模拟 save_story_scenes）
+    let mut d: crate::AppData = {
+        let path = data_dir.join("app_data.json");
+        let content = std::fs::read_to_string(&path).unwrap_or_default();
+        serde_json::from_str(&content).unwrap_or_default()
+    };
+    if let Some(s) = d.stories.iter_mut().find(|s| s.id == story.id) {
+        s.scenes = scenes;
+    }
+    {
+        let path = data_dir.join("app_data.json");
+        let json = serde_json::to_string_pretty(&d).unwrap();
+        std::fs::write(&path, &json).unwrap();
+    }
+
+    // 3. 模拟切换页面——重读文件
+    let reloaded: crate::AppData = {
+        let path = data_dir.join("app_data.json");
+        let content = std::fs::read_to_string(&path).unwrap();
+        serde_json::from_str(&content).unwrap()
+    };
+    let reloaded_story = reloaded.stories.iter().find(|s| s.id == story.id).unwrap();
+    assert_eq!(reloaded_story.scenes.len(), 1);
+    assert_eq!(reloaded_story.scenes[0].title, Some("第一幕".into()));
+}
+
+/// 测试故事数据在"切换页面"后是否保留
+#[test]
+fn test_story_persistence_on_page_switch() {
+    use app_lib::api::storyboard::{Story, StoryMode};
+    let (_tmp, state) = create_test_state();
+    let data_dir = &state.data_dir;
+
+    // 1. 创建故事
+    let story = Story::new("小说标题".into(), Some("作者".into()), "第一章 内容...".into(), StoryMode::Novel);
+    let mut d: crate::AppData = serde_json::from_str("{}").unwrap_or_default();
+    d.stories.push(story);
+    {
+        let path = data_dir.join("app_data.json");
+        let json = serde_json::to_string_pretty(&d).unwrap();
+        std::fs::write(&path, &json).unwrap();
+    }
+
+    // 2. 模拟切换到其他页面（重读文件）
+    let reloaded: crate::AppData = {
+        let path = data_dir.join("app_data.json");
+        let content = std::fs::read_to_string(&path).unwrap();
+        serde_json::from_str(&content).unwrap()
+    };
+    assert_eq!(reloaded.stories.len(), 1);
+    assert_eq!(reloaded.stories[0].title, "小说标题");
+}
+
+/// 测试批量持久化：写入多项数据后切换页面所有数据都保留
+#[test]
+fn test_multi_data_persistence() {
+    use app_lib::api::storyboard::{Scene, SceneStatus, Story, StoryMode};
+    use app_lib::db::{self, Database, ImageResult};
+
+    let (_tmp, state) = create_test_state();
+    let data_dir = &state.data_dir;
+    let db = Database::open(data_dir).unwrap();
+
+    // 1. 创建故事 + 分镜
+    let story = Story::new("长篇小说".into(), None, "内容...".into(), StoryMode::Novel);
+    let scenes = vec![
+        Scene {
+            id: "s1".into(), scene_number: 1, chapter: 1,
+            title: Some("开场".into()), content: "开场".into(),
+            prompt: "opening".into(), original_prompt: String::new(),
+            characters: vec![], narrator_text: None, dialogue: vec![],
+            style: None, image_path: None,
+            subtitles: None, subtitles_formatted: None,
+            status: SceneStatus::Done,
+        },
+        Scene {
+            id: "s2".into(), scene_number: 2, chapter: 1,
+            title: Some("高潮".into()), content: "高潮".into(),
+            prompt: "climax".into(), original_prompt: String::new(),
+            characters: vec![], narrator_text: None, dialogue: vec![],
+            style: None, image_path: None,
+            subtitles: None, subtitles_formatted: None,
+            status: SceneStatus::Pending,
+        },
+    ];
+    let mut d: crate::AppData = serde_json::from_str("{}").unwrap_or_default();
+    let mut s = story;
+    s.scenes = scenes;
+    d.stories.push(s);
+    {
+        let path = data_dir.join("app_data.json");
+        let json = serde_json::to_string_pretty(&d).unwrap();
+        std::fs::write(&path, &json).unwrap();
+    }
+
+    // 2. 保存图片
+    let png_bytes = create_minimal_png();
+    let images_dir = data_dir.join("saved_images");
+    std::fs::create_dir_all(&images_dir).unwrap();
+    let file_path = images_dir.join("multi_0001.png");
+    std::fs::write(&file_path, &png_bytes).unwrap();
+    let record = ImageResult {
+        id: 0, task_id: None, prompt: "multi test".into(), params_json: None,
+        file_path: file_path.to_string_lossy().to_string(),
+        file_size: Some(png_bytes.len() as i64), created_at: 1000,
+    };
+    db::insert_image_record(&db, &record).unwrap();
+
+    // 3. 模拟切换页面（全部重读）
+    let reloaded: crate::AppData = {
+        let path = data_dir.join("app_data.json");
+        let content = std::fs::read_to_string(&path).unwrap();
+        serde_json::from_str(&content).unwrap()
+    };
+    let db2 = Database::open(data_dir).unwrap();
+    let images = db::list_image_records(&db2, 100, 0).unwrap();
+
+    assert_eq!(reloaded.stories.len(), 1);
+    assert_eq!(reloaded.stories[0].scenes.len(), 2);
+    assert_eq!(reloaded.stories[0].scenes[0].title, Some("开场".into()));
+    assert_eq!(reloaded.stories[0].scenes[1].title, Some("高潮".into()));
+    assert_eq!(images.len(), 1);
+    assert_eq!(images[0].prompt, "multi test");
+    assert!(std::fs::read(&images[0].file_path).is_ok());
 }

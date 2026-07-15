@@ -1,30 +1,25 @@
 /**
  * useGenerationQueue — 异步生图队列 Hook
  *
- * 解决长时间生图阻塞 UI 的问题：
- * 1. submitTask() → 立即返回，后台等待
- * 2. 自动轮询所有进行中的任务
- * 3. 完成后回调 onComplete
- * 4. 支持同时提交多个任务（批量分镜）
+ * 数据源：后端 SQLite 数据库（create_generation_task / list_generation_tasks）
+ * 生图自动持久化到数据库，重启不丢失。
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 
 // ─── 类型 ────────────
 
 export interface GenTask {
-  id: string;           // 本地唯一 ID
-  taskId?: string;      // 服务端返回的 task_id（异步模式）
+  id: string;
+  taskId?: string;
   prompt: string;
   status: 'queued' | 'running' | 'completed' | 'failed' | 'timeout';
   progress?: number;
-  result?: string;      // base64 image data URL
+  result?: string;
   error?: string;
   createdAt: number;
   completedAt?: number;
 }
-
-type TaskListener = (task: GenTask) => void;
 
 // ─── Hook ────────────
 
@@ -33,23 +28,35 @@ let taskCounter = 0;
 export function useGenerationQueue() {
   const [tasks, setTasks] = useState<GenTask[]>([]);
   const [queueLoading, setQueueLoading] = useState(false);
-  const listenersRef = useRef<Map<string, TaskListener[]>>(new Map());
-  const pollingRef = useRef<number | null>(null);
 
-  // 注册完成回调
-  const onTaskComplete = useCallback((taskId: string, listener: TaskListener) => {
-    if (!listenersRef.current.has(taskId)) {
-      listenersRef.current.set(taskId, []);
+  // 从后端数据库加载任务
+  const refreshTasks = useCallback(async () => {
+    try {
+      const dbTasks = await invoke<any[]>('list_generation_tasks', { limit: 100, offset: 0 });
+      const mapped = dbTasks.map(t => ({
+        id: t.id,
+        prompt: t.prompt,
+        status: t.status as GenTask['status'],
+        progress: t.progress,
+        result: t.result_data || t.result_path || undefined,
+        error: t.error || undefined,
+        createdAt: t.created_at,
+        completedAt: t.completed_at || undefined,
+      }));
+      setTasks(mapped);
+    } catch (e) {
+      console.error('刷新任务列表失败:', e);
     }
-    listenersRef.current.get(taskId)!.push(listener);
   }, []);
 
-  // 更新单个任务
-  const updateTask = useCallback((id: string, patch: Partial<GenTask>) => {
-    setTasks(prev => prev.map(t => t.id === id ? { ...t, ...patch } : t));
-  }, []);
+  // 初始加载 + 定时轮询
+  useEffect(() => {
+    refreshTasks();
+    const interval = setInterval(refreshTasks, 3000);
+    return () => clearInterval(interval);
+  }, [refreshTasks]);
 
-  // 提交生图任务（异步，立即返回）
+  // 提交生图任务（异步，写入数据库）
   const submitTask = useCallback(async (
     prompt: string,
     opts?: {
@@ -61,20 +68,26 @@ export function useGenerationQueue() {
       negative_prompt?: string;
     }
   ): Promise<string> => {
-    const taskId = `gen_${Date.now()}_${++taskCounter}`;
-    const task: GenTask = {
-      id: taskId,
-      prompt,
-      status: 'queued',
-      createdAt: Date.now(),
-    };
-
-    setTasks(prev => [...prev, task]);
     setQueueLoading(true);
 
-    // 尝试异步模式（本地 SD 或远端）
+    let taskId = `gen_${Date.now()}_${++taskCounter}`;
+
     try {
-      // 默认走本地 SD 异步模式
+      // 先创建数据库任务
+      const dbTask = await invoke<any>('create_generation_task', {
+        prompt,
+        negativePrompt: opts?.negative_prompt || null,
+        model: opts?.model || 'local_sd',
+        source: 'create',
+        storyId: null,
+        storyTitle: null,
+        sceneNumber: null,
+        taskType: 'text2img',
+        paramsJson: opts ? JSON.stringify(opts) : null,
+      });
+      taskId = dbTask.id;
+
+      // 执行生图
       const result = await invoke<string>('sd_generate', {
         prompt,
         negativePrompt: opts?.negative_prompt || null,
@@ -83,19 +96,38 @@ export function useGenerationQueue() {
         height: opts?.height || null,
         cfgScale: opts?.cfg_scale || null,
         seed: -1,
-        asyncMode: false, // 安全模式：同步等待但通过 Promise 非阻塞 UI
+        asyncMode: false,
       });
-      updateTask(taskId, { status: 'completed', result, completedAt: Date.now() });
+
+      // 更新任务状态
+      try {
+        const parsed = JSON.parse(result);
+        if (parsed.images?.[0]) {
+          await invoke('save_generated_image', {
+            prompt,
+            imageData: parsed.images[0],
+            taskId,
+            paramsJson: opts ? JSON.stringify(opts) : null,
+          });
+        } else {
+          await invoke('update_generation_task', { id: taskId, status: 'completed', resultData: result });
+        }
+      } catch {
+        await invoke('update_generation_task', { id: taskId, status: 'completed', resultData: result });
+      }
     } catch (e: any) {
-      updateTask(taskId, { status: 'failed', error: String(e), completedAt: Date.now() });
+      try {
+        await invoke('update_generation_task', { id: taskId, status: 'failed', error: String(e).slice(0, 500) });
+      } catch {}
     } finally {
       setQueueLoading(false);
+      refreshTasks();
     }
 
     return taskId;
-  }, [updateTask]);
+  }, [refreshTasks]);
 
-  // 批量提交（用于分镜批量生图）
+  // 批量提交
   const submitBatch = useCallback(async (
     items: Array<{
       prompt: string;
@@ -121,20 +153,29 @@ export function useGenerationQueue() {
   const retryTask = useCallback(async (taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
     if (!task || (task.status !== 'failed' && task.status !== 'timeout')) return;
-    updateTask(taskId, { status: 'queued', error: undefined, completedAt: undefined });
+
+    await invoke('update_generation_task', { id: taskId, status: 'queued', error: null }).catch(() => {});
     await submitTask(task.prompt);
-  }, [tasks, submitTask, updateTask]);
+  }, [tasks, submitTask]);
 
   // 清除已完成/失败的任务
-  const clearCompleted = useCallback(() => {
+  const clearCompleted = useCallback(async () => {
+    await invoke('clean_generation_tasks').catch(() => {});
     setTasks(prev => prev.filter(t => t.status === 'queued' || t.status === 'running'));
   }, []);
 
   // 清空所有
-  const clearAll = useCallback(() => {
+  const clearAll = useCallback(async () => {
+    // 逐个删除进行中的任务
+    const current = [...tasks];
+    for (const t of current) {
+      if (t.status === 'queued' || t.status === 'completed' || t.status === 'failed') {
+        await invoke('delete_generation_task', { id: t.id }).catch(() => {});
+      }
+    }
     setTasks([]);
     setQueueLoading(false);
-  }, []);
+  }, [tasks]);
 
   return {
     tasks,
@@ -144,6 +185,6 @@ export function useGenerationQueue() {
     retryTask,
     clearCompleted,
     clearAll,
-    onTaskComplete,
+    refreshTasks,
   };
 }

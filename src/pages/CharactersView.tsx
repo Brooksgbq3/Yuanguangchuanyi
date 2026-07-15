@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Card, Typography, Button, Input, Select, Tag, Table, Empty, Slider, Message, Badge, Space } from '@arco-design/web-react';
-import { IconPlus, IconPoweroff, IconPlayArrow, IconDelete, IconEdit, IconSound } from '@arco-design/web-react/icon';
+import { Card, Typography, Button, Select, Input, Tag, Table, Empty, Slider, Message, Badge, Modal, Space, Image } from '@arco-design/web-react';
+import { IconPlus, IconPoweroff, IconPlayArrow, IconDelete, IconEdit, IconSound, IconEdit as IconGenerate } from '@arco-design/web-react/icon';
+import { addGenerationTask } from './TaskQueueView';
 import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
@@ -67,6 +68,9 @@ export default function CharactersView() {
   const [cvServerStatus, setCvServerStatus] = useState('stopped');
   const [cvStarting, setCvStarting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [generatingImage, setGeneratingImage] = useState(false);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [characterPreview, setCharacterPreview] = useState<string | null>(null); // 当前角色的现有图片
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,12 +84,16 @@ export default function CharactersView() {
     setColor('#6c5ce7'); setSpeed(1.0); setPitch(0);
     setEmotion('default'); setEmotionIntensity(50);
     setEditingId(null); setShowAdd(false);
+    setGeneratedImage(null);
+    setCharacterPreview(null);
   };
 
   const openEdit = (c: any) => {
     setName(c.name); setDesc(c.description); setCategory(c.category);
     setVoice(c.voice || ''); setColor(c.color || '#6c5ce7');
     setEditingId(c.id); setShowAdd(true);
+    setGeneratedImage(null);
+    setCharacterPreview(c.image_path || null);
   };
 
   const save = async () => {
@@ -94,7 +102,8 @@ export default function CharactersView() {
       await invoke('save_character', {
         character: {
           id: editingId || crypto.randomUUID(), name: name.trim(), description: desc.trim(),
-          category, voice: voice.trim() || null, image_path: null,
+          category, voice: voice.trim() || null,
+          image_path: generatedImage || characterPreview, // 保存生成的图片或已有图片
           color, created_at: new Date().toISOString(),
         }
       });
@@ -103,7 +112,16 @@ export default function CharactersView() {
   };
 
   const deleteCharacter = async (id: string) => {
-    try { await invoke('delete_character', { id }); load(); } catch (e) { Message.error('删除失败: ' + e); }
+    Modal.confirm({
+      title: '确认删除',
+      content: '角色删除后将移至回收站，7 天内可恢复。确定删除？',
+      okText: '删除',
+      cancelText: '取消',
+      okButtonProps: { status: 'danger' },
+      onOk: async () => {
+        try { await invoke('delete_character', { id }); load(); Message.success('已删除'); } catch (e) { Message.error('删除失败: ' + e); }
+      },
+    });
   };
 
   const playTest = async () => {
@@ -378,6 +396,78 @@ export default function CharactersView() {
       </div>
 
       {renderVoiceSettings()}
+
+      {/* ─── AI 生成角色形象 ─── */}
+      <div className="mt-14 mb-14">
+        <Text type="secondary" className="fs-11 block mb-6" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
+          AI 角色形象生成
+        </Text>
+        <Button
+          type="primary" long icon={<IconGenerate />}
+          loading={generatingImage}
+          disabled={generatingImage || !desc.trim()}
+          onClick={async () => {
+            if (!desc.trim()) return;
+            setGeneratingImage(true);
+            try {
+              // 用角色描述 + 性别控制生成形象
+              const genderHint = category === '男主' || category === '主角' ? '1boy, male, ' : 
+                                 category === '女主' || category === '女主' ? '1girl, female, ' : 
+                                 category === '萌娃' ? 'child, ' : '';
+              const prompt = `${genderHint}${desc.trim()}, anime style, character design, full body, clean background, high quality, detailed`;
+              const negPrompt = 'nsfw, low quality, blurred, text, watermark, multiple characters';
+              
+              const result = await invoke<string>('sd_generate', {
+                prompt,
+                negativePrompt: negPrompt,
+                steps: null, width: null, height: null,
+                cfgScale: null, seed: -1, asyncMode: false,
+                styleName: null,
+              });
+              const parsed = JSON.parse(result);
+              if (parsed.images?.[0]) {
+                const dataUrl = `data:image/png;base64,${parsed.images[0]}`;
+                setGeneratedImage(dataUrl);
+                Message.success('角色形象已生成');
+                // 自动保存到数据库
+                invoke('save_generated_image', {
+                  prompt,
+                  imageData: parsed.images[0],
+                  taskId: null,
+                  paramsJson: JSON.stringify({ type: 'character_generation', character: name }),
+                }).catch(() => {});
+              } else {
+                Message.error(parsed.error || '生成失败');
+              }
+            } catch (e: any) {
+              Message.error('生成失败: ' + String(e).slice(0, 60));
+            }
+            setGeneratingImage(false);
+          }}
+          style={{ height: 36, fontSize: 13, marginBottom: 8 }}
+        >
+          {generatingImage ? '生成中...' : '生成角色形象'}
+        </Button>
+
+        {/* 图片预览 */}
+        {(generatedImage || characterPreview) && (
+          <div style={{
+            borderRadius: 10, overflow: 'hidden',
+            border: '2px solid var(--color-primary)',
+            maxWidth: '100%', maxHeight: 300, 
+            display: 'flex', justifyContent: 'center',
+          }}>
+            <img
+              src={generatedImage || characterPreview || ''}
+              alt="角色形象"
+              style={{ maxWidth: '100%', maxHeight: 300, objectFit: 'contain' }}
+            />
+          </div>
+        )}
+        {characterPreview && !generatedImage && (
+          <Text type="secondary" className="fs-10 block mt-4">现有角色图片（重新生成将替换）</Text>
+        )}
+      </div>
 
       <div className="import-actions mt-14">
         <Button type="primary" onClick={save} disabled={!name.trim() || !desc.trim()}>

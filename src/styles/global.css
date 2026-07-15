@@ -205,6 +205,22 @@ aside.app-sider {
 .create-main { flex: 1; overflow-y: auto; }
 .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+/* ─── 动态占位图动画 ─── */
+@keyframes pulse-bg {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes placeholder-shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.task-placeholder {
+  animation: placeholder-shimmer 3s ease infinite;
+}
+
 .image-card { border-radius: 12px !important; overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s !important; }
 .image-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
 .image-preview { width: 100%; height: 200px; object-fit: cover; display: block; background: var(--color-bg-1); }
@@ -281,14 +297,16 @@ aside.app-sider {
 .setting-item { margin-bottom: 14px; }
 .key-input-row { display: flex; gap: 8px; align-items: center; }
 .trash-list { display: flex; flex-direction: column; gap: 8px; max-width: 700px; }
-.trash-list > .arco-empty {
+/* ── 回收站空状态视口居中 ── */
+.trash-view .arco-empty {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 60px 20px !important;
-  width: 100%;
-  align-self: center;
+  min-height: calc(100vh - 200px) !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 .trash-card { border-radius: 14px !important; transition: border-color .15s; }
 .trash-card:hover { border-color: var(--color-danger); }
@@ -460,6 +478,30 @@ aside.app-sider {
 .status-dot-stopped { background: var(--color-text-4); }
 .status-dot-starting { background: var(--color-link); box-shadow: 0 0 8px var(--color-link); }
 .status-dot-error  { background: var(--color-danger); box-shadow: 0 0 8px var(--color-danger); }
+
+/* 统计格子 */
+.server-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.server-card {
+  padding: 12px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.server-card:hover { border-color: var(--color-primary) !important; }
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+/* 上浮悬浮效果 */
+.hover-up { transition: transform .2s cubic-bezier(.4,0,.2,1), box-shadow .25s cubic-bezier(.4,0,.2,1); }
+.hover-up:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(124,111,240,.15); }
 
 /* 统计格子 */
 .stat-grid-4 {

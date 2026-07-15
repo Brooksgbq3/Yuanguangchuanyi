@@ -19,7 +19,7 @@ const MenuItem = Menu.Item;
 
 const navItems = [
   { key: 'home', icon: IconHome, label: '首页' },
-  { key: 'create', icon: IconEdit, label: 'AI 创作' },
+  { key: 'create', icon: IconEdit, label: '快速开始' },
   { key: 'story', icon: IconBook, label: '项目管理' },
   { key: 'storyboard', icon: IconCamera, label: '分镜' },
   { key: 'export', icon: IconExport, label: '导出' },
@@ -48,7 +48,7 @@ export default function Sidebar({ currentView, onNavigate, extraActions }: Sideb
       <div className="sider-header">
         <div className="sider-logo">✦</div>
         <div className="sider-title">愿光传意</div>
-        <div className="sider-subtitle">AI 漫剧</div>
+        <div className="sider-subtitle">C L I E N T</div>
       </div>
       <Menu
         theme="dark"

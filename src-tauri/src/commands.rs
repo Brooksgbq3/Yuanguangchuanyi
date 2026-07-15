@@ -1085,7 +1085,17 @@ pub async fn sd_generate(
     async_mode: Option<bool>,
     style_name: Option<String>,
 ) -> Result<String, String> {
-    let mut final_prompt = prompt.clone();
+    // 过滤 emoji（SD 模型不识别 emoji，会导致 500 错误）
+    fn strip_emoji(s: &str) -> String {
+        s.chars().filter(|&c| !(
+            (c as u32) >= 0x1F300 && (c as u32) <= 0x1F9FF ||
+            (c as u32) >= 0x2600 && (c as u32) <= 0x27BF ||
+            (c as u32) >= 0xFE00 && (c as u32) <= 0xFE0F ||
+            (c as u32) >= 0x200D
+        )).collect()
+    }
+
+    let mut final_prompt = strip_emoji(&prompt);
     let mut final_neg = negative_prompt.clone().unwrap_or_default();
 
     // 如果指定了风格，从 mj_suffixes.json 读取 SD 适配的提示词
@@ -1116,18 +1126,33 @@ pub async fn sd_generate(
         }
     }
 
+    // Sanity: 前端可能传 null，给合理默认值防止 OOM (1920x1080)
+    let safe_steps = steps.unwrap_or(20);
+    let safe_width = width.unwrap_or(512);
+    let safe_height = height.unwrap_or(512);
+
     let body = serde_json::json!({
         "prompt": final_prompt,
         "negative_prompt": if final_neg.is_empty() { None } else { Some(final_neg) },
-        "steps": steps,
-        "width": width,
-        "height": height,
+        "steps": safe_steps,
+        "width": safe_width,
+        "height": safe_height,
         "cfg_scale": cfg_scale,
         "seed": seed.unwrap_or(-1),
         "async_mode": async_mode.unwrap_or(false),
     }).to_string();
 
-    sd_api_post(&state, "/sdapi/v1/txt2img", &body).await
+    sd_api_post(&state, "/sdapi/v1/txt2img", &body).await.map(|text| {
+        // 确保返回的是 JSON，否则包装成错误
+        if text.trim().starts_with('{') || text.trim().starts_with('[') {
+            text
+        } else {
+            serde_json::json!({
+                "error": format!("SD 服务返回异常: {}", text.chars().take(120).collect::<String>()),
+                "images": []
+            }).to_string()
+        }
+    })
 }
 
 // Get queue status from Python server
@@ -2147,4 +2172,430 @@ fn get_os_version() -> String {
         }
     }
     "unknown".into()
+}
+
+// ============================================================
+// 底部 use 语句 — 数据库相关
+// ============================================================
+use crate::DbState;
+use crate::db::{GenerationTask, TaskPatch, TaskStats, ImageResult, self};
+use crate::fingerprint::sha256_bytes;
+use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+// ============================================================
+// 数据库 — 任务队列
+// ============================================================
+
+#[tauri::command]
+pub fn create_generation_task(
+    state: tauri::State<'_, DbState>,
+    task: GenerationTask,
+) -> Result<GenerationTask, String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::insert_task(&db, &task)?;
+    Ok(task)
+}
+
+#[tauri::command]
+pub fn update_generation_task(
+    state: tauri::State<'_, DbState>,
+    id: String,
+    patch: TaskPatch,
+) -> Result<(), String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::update_task(&db, &id, &patch)
+}
+
+#[tauri::command]
+pub fn list_generation_tasks(
+    state: tauri::State<'_, DbState>,
+    limit: Option<i64>,
+    offset: Option<i64>,
+    include_deleted: Option<bool>,
+) -> Result<Vec<GenerationTask>, String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::list_tasks(&db, limit, offset, include_deleted)
+}
+
+#[tauri::command]
+pub fn get_generation_task(
+    state: tauri::State<'_, DbState>,
+    id: String,
+) -> Result<Option<GenerationTask>, String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::get_task(&db, &id)
+}
+
+#[tauri::command]
+pub fn delete_generation_task(
+    state: tauri::State<'_, DbState>,
+    id: String,
+) -> Result<(), String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::soft_delete_task(&db, &id)
+}
+
+#[tauri::command]
+pub fn clean_generation_tasks(
+    state: tauri::State<'_, DbState>,
+) -> Result<i64, String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::soft_delete_all_completed(&db)
+}
+
+#[tauri::command]
+pub fn get_generation_task_stats(
+    state: tauri::State<'_, DbState>,
+) -> Result<TaskStats, String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::get_task_stats(&db)
+}
+
+#[tauri::command]
+pub fn save_generated_image(
+    state: tauri::State<'_, DbState>,
+    task_id: String,
+    prompt: String,
+    image_data: String, // base64 encoded image data (without data:image/png;base64, prefix)
+) -> Result<ImageResult, String> {
+    use base64::Engine;
+
+    // Decode base64
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(&image_data)
+        .map_err(|e| format!("Base64 解码失败: {}", e))?;
+
+    // Compute SHA256 hash for filename
+    let hash = sha256_bytes(&bytes);
+
+    // Get data dir from AppState
+    let app_state = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let db_path = app_state.db_path.clone();
+    let images_dir = db_path.parent().unwrap_or(&db_path).join("saved_images");
+    std::fs::create_dir_all(&images_dir).map_err(|e| format!("创建目录失败: {}", e))?;
+
+    let file_name = format!("{}.png", hash);
+    let file_path = images_dir.join(&file_name);
+
+    // Only write if file doesn't already exist (same hash = same content)
+    if !file_path.exists() {
+        std::fs::write(&file_path, &bytes).map_err(|e| format!("写入文件失败: {}", e))?;
+    }
+
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as i64;
+    let file_size = bytes.len() as i64;
+
+    // Drop the lock before inserting (to avoid deadlock)
+    drop(app_state);
+
+    let record = ImageResult {
+        id: 0,
+        task_id: Some(task_id),
+        prompt,
+        params_json: None,
+        file_path: file_path.to_string_lossy().to_string(),
+        file_size: Some(file_size),
+        created_at: now,
+    };
+
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let id = db::insert_image_record(&db, &record)?;
+
+    Ok(ImageResult {
+        id,
+        ..record
+    })
+}
+
+#[tauri::command]
+pub fn list_saved_images(
+    state: tauri::State<'_, DbState>,
+    limit: Option<i64>,
+    offset: Option<i64>,
+) -> Result<Vec<ImageResult>, String> {
+    let lim = limit.unwrap_or(50);
+    let off = offset.unwrap_or(0);
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::list_image_records(&db, lim, off)
+}
+
+#[tauri::command]
+pub async fn sd_img2img(
+    state: tauri::State<'_, AppState>,
+    prompt: String,
+    negative_prompt: Option<String>,
+    init_image: String,
+    strength: Option<f64>,
+    steps: Option<u32>,
+    width: Option<u32>,
+    height: Option<u32>,
+    cfg_scale: Option<f64>,
+    seed: Option<i64>,
+) -> Result<String, String> {
+    let safe_steps = steps.unwrap_or(25);
+    let safe_strength = strength.unwrap_or(0.8);
+
+    let body = serde_json::json!({
+        "prompt": prompt,
+        "negative_prompt": negative_prompt,
+        "init_image": init_image,
+        "strength": safe_strength,
+        "steps": safe_steps,
+        "cfg_scale": cfg_scale.unwrap_or(7.0),
+        "seed": seed.unwrap_or(-1),
+        "width": width,
+        "height": height,
+    }).to_string();
+
+    sd_api_post(&state, "/sdapi/v1/img2img", &body).await
+}
+
+#[tauri::command]
+pub fn list_image_results(
+    state: tauri::State<'_, DbState>,
+    limit: Option<i64>,
+    offset: Option<i64>,
+) -> Result<Vec<ImageResult>, String> {
+    let lim = limit.unwrap_or(50);
+    let off = offset.unwrap_or(0);
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    db::list_image_records(&db, lim, off)
+}
+
+#[tauri::command]
+pub fn delete_image(
+    state: tauri::State<'_, DbState>,
+    id: i64,
+) -> Result<(), String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    // Get file path before deleting the record
+    let file_path = db::delete_image_record(&db, id)?;
+    // Delete the file from disk if it exists
+    if let Some(fp) = file_path {
+        let path = PathBuf::from(&fp);
+        if path.exists() {
+            std::fs::remove_file(&path).map_err(|e| format!("删除文件失败: {}", e))?;
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn read_saved_image_as_base64(
+    state: tauri::State<'_, DbState>,
+    id: i64,
+) -> Result<String, String> {
+    use base64::Engine;
+
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let record = db::get_image_record_by_id(&db, id)?
+        .ok_or_else(|| format!("图片记录 {} 不存在", id))?;
+
+    let path = PathBuf::from(&record.file_path);
+    if !path.exists() {
+        return Err(format!("文件不存在: {}", record.file_path));
+    }
+
+    let bytes = std::fs::read(&path).map_err(|e| format!("读取文件失败: {}", e))?;
+    let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
+    Ok(format!("data:image/png;base64,{}", b64))
+}
+
+/// 获取已保存图片的文件名（SHA256 哈希值，不含路径）
+#[tauri::command]
+pub fn get_image_filename(
+    state: tauri::State<'_, DbState>,
+    id: i64,
+) -> Result<String, String> {
+    let db = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let record = db::get_image_record_by_id(&db, id)?
+        .ok_or_else(|| format!("图片记录 {} 不存在", id))?;
+    let path = std::path::Path::new(&record.file_path);
+    let name = path.file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("image.png")
+        .to_string();
+    Ok(name)
+}
+
+// ====================================================================
+// 二进制生图 — 直接通过 HTTP 获取 PNG 二进制
+// ====================================================================
+
+/// 二进制 txt2img — 请求本地或远程 SD 服务的 /v1/txt2img_bin 端点
+#[tauri::command]
+pub async fn sd_generate_binary(
+    state: State<'_, AppState>,
+    prompt: String,
+    negative_prompt: Option<String>,
+    steps: Option<u32>,
+    width: Option<u32>,
+    height: Option<u32>,
+    cfg_scale: Option<f64>,
+    seed: Option<i64>,
+    server_url: Option<String>,
+) -> Result<String, String> {
+    use sha2::{Sha256, Digest};
+
+    let body = serde_json::json!({
+        "prompt": prompt,
+        "negative_prompt": negative_prompt.unwrap_or_default(),
+        "steps": steps.unwrap_or(25),
+        "width": width.unwrap_or(512),
+        "height": height.unwrap_or(512),
+        "cfg_scale": cfg_scale.unwrap_or(7.0),
+        "seed": seed.unwrap_or(-1),
+    }).to_string();
+
+    let base_url = server_url.unwrap_or_else(|| "http://127.0.0.1:17860".into());
+    let url = format!("{}/v1/txt2img_bin", base_url.trim_end_matches('/'));
+
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(600))
+        .build()
+        .map_err(|e| format!("HTTP client: {}", e))?;
+
+    let resp = client
+        .post(&url)
+        .header("Content-Type", "application/json")
+        .body(body)
+        .send()
+        .await
+        .map_err(|e| format!("生图请求失败: {}", e))?;
+
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let text = resp.text().await.unwrap_or_default();
+        return Err(format!("服务端返回错误 ({}): {}", status, text));
+    }
+
+    let png_bytes = resp.bytes().await
+        .map_err(|e| format!("读取响应失败: {}", e))?;
+
+    if png_bytes.is_empty() {
+        return Err("服务端返回空数据".into());
+    }
+
+    let png_slice = &png_bytes[..];
+
+    let mut hasher = Sha256::new();
+    hasher.update(&png_bytes);
+    let hash = hex::encode(hasher.finalize());
+    let filename = format!("{}.png", hash);
+
+    let images_dir = state.data_dir.join("images");
+    std::fs::create_dir_all(&images_dir).map_err(|e| format!("创建目录失败: {}", e))?;
+
+    let file_path = images_dir.join(&filename);
+    if !file_path.exists() {
+        std::fs::write(&file_path, &png_bytes)
+            .map_err(|e| format!("写入文件失败: {}", e))?;
+    }
+
+    let path_str = file_path.to_string_lossy().to_string();
+    let file_size = png_bytes.len() as i64;
+
+    Ok(serde_json::json!({
+        "file_path": path_str,
+        "hash": hash,
+        "file_size": file_size,
+        "server": base_url,
+    }).to_string())
+}
+
+// ====================================================================
+// 服务端信息
+// ====================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RemoteServerInfo {
+    pub device_id: String,
+    pub hostname: String,
+    pub gpu: String,
+    pub memory_gb: f64,
+    pub cpu_cores: i32,
+    pub avg_gen_time_ms: f64,
+    pub generation_count: i32,
+    pub total_uptime_seconds: f64,
+    pub models_available: Vec<String>,
+    pub current_model: String,
+    pub model_loaded: bool,
+    pub status: String,
+}
+
+#[tauri::command]
+pub async fn fetch_server_info(server_url: String) -> Result<RemoteServerInfo, String> {
+    let url = format!("{}/v1/info", server_url.trim_end_matches('/'));
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(5))
+        .build()
+        .map_err(|e| format!("HTTP client: {}", e))?;
+
+    let resp = client.get(&url).send().await
+        .map_err(|e| format!("请求失败: {}", e))?;
+
+    let info: RemoteServerInfo = resp.json().await
+        .map_err(|e| format!("解析响应失败: {}", e))?;
+
+    Ok(info)
+}
+
+// ====================================================================
+// 图片批量管理
+// ====================================================================
+
+#[tauri::command]
+pub fn batch_delete_images(
+    state: tauri::State<'_, DbState>,
+    ids: Vec<i64>,
+) -> Result<i64, String> {
+    let guard = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let mut deleted = 0i64;
+    for id in ids {
+        if let Ok(Some(fp)) = db::delete_image_record(&guard, id) {
+            let path = std::path::Path::new(&fp);
+            if path.exists() {
+                let _ = std::fs::remove_file(path);
+            }
+            deleted += 1;
+        }
+    }
+    Ok(deleted)
+}
+
+#[tauri::command]
+pub fn search_image_results(
+    state: tauri::State<'_, DbState>,
+    keyword: String,
+    limit: Option<i64>,
+    offset: Option<i64>,
+) -> Result<Vec<ImageResult>, String> {
+    let guard = state.0.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let lim = limit.unwrap_or(50);
+    let off = offset.unwrap_or(0);
+    let pattern = format!("%{}%", keyword);
+    let conn = guard.conn.lock().map_err(|e| format!("conn lock: {}", e))?;
+    let mut stmt = conn.prepare(
+        "SELECT id, task_id, prompt, params_json, file_path, file_size, created_at
+         FROM image_results WHERE prompt LIKE ?1 ORDER BY created_at DESC LIMIT ?2 OFFSET ?3"
+    ).map_err(|e| format!("SQL prepare: {}", e))?;
+
+    let rows = stmt.query_map(rusqlite::params![pattern, lim, off], |row| {
+        Ok(ImageResult {
+            id: row.get(0)?,
+            task_id: row.get(1)?,
+            prompt: row.get(2)?,
+            params_json: row.get(3)?,
+            file_path: row.get(4)?,
+            file_size: row.get(5)?,
+            created_at: row.get(6)?,
+        })
+    }).map_err(|e| format!("SQL query: {}", e))?;
+
+    let mut results = Vec::new();
+    for row in rows {
+        results.push(row.map_err(|e| format!("row: {}", e))?);
+    }
+    Ok(results)
 }

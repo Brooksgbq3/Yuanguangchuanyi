@@ -176,7 +176,16 @@ export default function StoryView() {
   };
 
   const del = async (id: string) => {
-    try { await invoke('delete_project', { id }); load(); } catch (e) { Message.error('删除失败: ' + e); }
+    Modal.confirm({
+      title: '确认删除',
+      content: '项目将被移至回收站，7 天内可恢复。确定删除？',
+      okText: '删除',
+      cancelText: '取消',
+      okButtonProps: { status: 'danger' },
+      onOk: async () => {
+        try { await invoke('delete_project', { id }); load(); Message.success('已移至回收站'); } catch (e) { Message.error('删除失败: ' + e); }
+      },
+    });
   };
 
   // ─── 复制项目 ───

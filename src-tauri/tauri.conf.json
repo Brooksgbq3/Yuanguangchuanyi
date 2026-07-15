@@ -7,23 +7,24 @@
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": "npx vite build"
   },
   "app": {
     "windows": [
       {
         "title": "愿光传意 AI 漫剧",
-        "width": 1400,
-        "height": 900,
-        "minWidth": 1000,
-        "minHeight": 700,
+        "width": 1200,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 640,
         "resizable": true,
         "fullscreen": false,
         "center": true,
         "transparent": false,
         "decorations": true,
         "titleBarStyle": "Transparent",
-        "backgroundColor": "#0a0a12"
+        "backgroundColor": "#0a0a12",
+        "devtools": true
       }
     ],
     "security": {

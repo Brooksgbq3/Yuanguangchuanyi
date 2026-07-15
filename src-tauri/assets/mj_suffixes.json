@@ -331,7 +331,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/cyberpunk_anime.png",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, photorealistic, realistic, 3d, ugly, deformed",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), cyberpunk anime, neon lights, dark urban cityscape, futuristic, holographic, high contrast, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), cyberpunk anime, neon lights, dark urban cityscape, futuristic, holographic, high contrast, 32k, , "
         },
         "吉卜力风格": {
             "版本": "niji 6",
@@ -343,7 +343,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/ghibli_style.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, ugly, deformed, lowres, bad anatomy, bad hands, text, error, missing fingers, signature, watermark, blurry, monochrome, noisy",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Studio Ghibli style, hand-drawn, soft watercolor, whimsical, warm colors, lush nature, Miyazaki inspired, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Studio Ghibli style, hand-drawn, soft watercolor, whimsical, warm colors, lush nature, Miyazaki inspired, 32k, , "
         },
         "新海诚光影": {
             "版本": "niji 6",
@@ -355,7 +355,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/shinkai_light.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Makoto Shinkai style, hyper-realistic sky, volumetric lighting, cinematic, clouds, dramatic sunset, anime scenery, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Makoto Shinkai style, hyper-realistic sky, volumetric lighting, cinematic, clouds, dramatic sunset, anime scenery, 8k, , "
         },
         "厚涂插画": {
             "版本": "niji 6",
@@ -367,7 +367,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/thick_paint.png",
             "sd_negative_prompt": "anime screengrab, flat colors, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, photograph",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), thick paint style, oil painting texture, brush strokes, painterly, matte painting, fantasy art, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), thick paint style, oil painting texture, brush strokes, painterly, matte painting, fantasy art, 32k, , "
         },
         "水彩动漫": {
             "版本": "niji 6",
@@ -379,7 +379,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/watercolor_anime.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, hard edges",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), watercolor anime, transparent washes, soft edges, paper texture, pastel colors, gentle, ethereal, dreamy, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), watercolor anime, transparent washes, soft edges, paper texture, pastel colors, gentle, ethereal, dreamy, 8k, , "
         },
         "复古昭和动漫": {
             "版本": "niji 6",
@@ -391,7 +391,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/retro_showa.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, modern style, high definition, smooth, cgi, lowres, bad anatomy, bad hands, text, error, missing fingers, signature, watermark, blurry",
-            "sd_prompt_prefix": "(((masterpiece))), retro Showa era anime, 1980s anime style, cel shaded, hand-drawn, vintage aesthetic, film grain, muted colors, classic anime, 4k, "
+            "sd_prompt_prefix": "(((masterpiece))), retro Showa era anime, 1980s anime style, cel shaded, hand-drawn, vintage aesthetic, film grain, muted colors, classic anime, 4k, , "
         },
         "和风浮世绘": {
             "版本": "niji 6",
@@ -403,7 +403,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/ukiyoe.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, modern",
-            "sd_prompt_prefix": "(((masterpiece))), ukiyo-e style, woodblock print, Hokusai inspired, traditional Japanese art, ink wash, bold outlines, flat colors, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), ukiyo-e style, woodblock print, Hokusai inspired, traditional Japanese art, ink wash, bold outlines, flat colors, 8k, , "
         },
         "韩漫唯美": {
             "版本": "niji 6",
@@ -415,7 +415,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/korean_webtoon.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, ugly",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, elegant, beautiful, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, elegant, beautiful, 32k, , "
         },
         "像素动漫": {
             "版本": "niji 6",
@@ -427,7 +427,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/pixel_anime.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, smooth, blurry, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark",
-            "sd_prompt_prefix": "pixel art style, retro game aesthetic, 16-bit, chibi pixel, RPG character, game sprite, blocky, nostalgic, 4k, "
+            "sd_prompt_prefix": "pixel art style, retro game aesthetic, 16-bit, chibi pixel, RPG character, game sprite, blocky, nostalgic, 4k, , "
         },
         "哥特洛丽塔": {
             "版本": "niji 6",
@@ -439,7 +439,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/gothic_lolita.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, modern",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), gothic lolita style, Victorian dress, dark frills, elegant, roses, porcelain skin, detailed costume, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), gothic lolita style, Victorian dress, dark frills, elegant, roses, porcelain skin, detailed costume, 32k, , "
         },
         "机甲战斗": {
             "版本": "niji 6",
@@ -451,7 +451,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/mecha_anime.png",
             "sd_negative_prompt": "photorealistic, realistic, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, deformed",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), mecha anime style, giant robot, mechanical detail, sci-fi battle, dynamic pose, metal texture, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), mecha anime style, giant robot, mechanical detail, sci-fi battle, dynamic pose, metal texture, 8k, , "
         },
         "魔法少女": {
             "版本": "niji 6",
@@ -463,7 +463,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/magical_girl.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, dark, scary",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), magical girl anime, sparkles, transformation, colorful, frilly costume, cute, vibrant, starry, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), magical girl anime, sparkles, transformation, colorful, frilly costume, cute, vibrant, starry, 32k, , "
         },
         "水墨国风": {
             "版本": "niji 6",
@@ -475,7 +475,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/ink_wash.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, colorful",
-            "sd_prompt_prefix": "(((masterpiece))), Chinese ink wash style, sumi-e, brush painting, traditional Chinese art, zen, misty mountains, calligraphy, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), Chinese ink wash style, sumi-e, brush painting, traditional Chinese art, zen, misty mountains, calligraphy, 8k, , "
         },
         "Q版可爱": {
             "版本": "niji 6",
@@ -487,7 +487,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/chibi_style.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, ugly, scary",
-            "sd_prompt_prefix": "(((masterpiece))), chibi style, super deformed, cute proportion, big eyes, small body, adorable, kawaii, soft colors, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), chibi style, super deformed, cute proportion, big eyes, small body, adorable, kawaii, soft colors, 8k, , "
         },
         "蒸汽波动漫": {
             "版本": "niji 6",
@@ -499,7 +499,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/vaporwave_anime.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
-            "sd_prompt_prefix": "(((masterpiece))), vaporwave anime, retro synthwave, neon grid, pink and blue, 80s aesthetic, retro futurism, glitch art, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), vaporwave anime, retro synthwave, neon grid, pink and blue, 80s aesthetic, retro futurism, glitch art, 8k, , "
         },
         "白描动漫": {
             "版本": "niji 6",
@@ -511,7 +511,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/line_art.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, color, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, messy",
-            "sd_prompt_prefix": "(((masterpiece))), line art style, sketch style, clean outlines, black and white, manga panel, ink drawing, minimalist, high contrast, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), line art style, sketch style, clean outlines, black and white, manga panel, ink drawing, minimalist, high contrast, 8k, , "
         },
         "梦幻水彩": {
             "版本": "niji 6",
@@ -523,7 +523,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/dreamy_ethereal.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, harsh",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), dreamy ethereal, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing, gentle, romantic, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), dreamy ethereal, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing, gentle, romantic, 32k, , "
         },
         "黑暗奇幻": {
             "版本": "niji 6",
@@ -535,7 +535,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/dark_fantasy.png",
             "sd_negative_prompt": "photorealistic, realistic, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, bright, happy, cute",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), dark fantasy anime, grim atmosphere, gothic castle, dark magic, dramatic shadows, epic, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), dark fantasy anime, grim atmosphere, gothic castle, dark magic, dramatic shadows, epic, 32k, , "
         },
         "武侠水墨": {
             "版本": "niji 6",
@@ -547,7 +547,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/wuxia_anime.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, colorful",
-            "sd_prompt_prefix": "(((masterpiece))), Chinese martial arts style, ink wash painting, wuxia, warrior, flowing robes, misty mountain, sumi-e, dynamic, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), Chinese martial arts style, ink wash painting, wuxia, warrior, flowing robes, misty mountain, sumi-e, dynamic, 8k, , "
         },
         "校园青春": {
             "版本": "niji 6",
@@ -558,8 +558,8 @@
             "最大任务并行数": 3,
             "抓取频率": 20,
             "图片路径": "util/image/school_anime.png",
-            "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, horror, dark",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), school anime style, Japanese high school, clean, bright, youthful, romantic, soft lighting, 32k, "
+            "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), school anime style, Japanese high school, clean, bright, youthful, romantic, soft lighting, 32k, , "
         },
         "末世废土": {
             "版本": "niji 6",
@@ -571,7 +571,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/post_apocalyptic.png",
             "sd_negative_prompt": "photorealistic, realistic, colorful, bright, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), post-apocalyptic style, wasteland, ruins, desolate, abandoned city, overgrown, dust, dramatic, 8k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), post-apocalyptic style, wasteland, ruins, desolate, abandoned city, overgrown, dust, dramatic, 8k, , "
         },
         "运动热血": {
             "版本": "niji 6",
@@ -583,7 +583,7 @@
             "抓取频率": 20,
             "图片路径": "util/image/sports_anime.png",
             "sd_negative_prompt": "photorealistic, realistic, 3d, lowres, bad anatomy, bad hands, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, messy",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), sports anime style, dynamic action, sweat, intense moment, stadium, team uniform, fast movement, 32k, "
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), sports anime style, dynamic action, sweat, intense moment, stadium, team uniform, fast movement, 32k, , "
         },
         "韩漫7-兽人": {
             "风格提示词": "韩国漫画风格，背景模糊，画面明亮，细腻的线条，带有动漫美学",
@@ -597,7 +597,7 @@
             "风格提示词": "anime style, high quality, detailed, masterpiece, best quality, ultra-detailed, 8k",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), anime style, highres, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), anime style, highres, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry, bad feet, ugly, deformed, malformed"
         },
         "AnythingV5_二次元写实": {
@@ -605,7 +605,7 @@
             "风格提示词": "semi-realistic anime, detailed face, smooth skin, soft lighting, cinematic, masterpiece, highres",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), semi-realistic anime style, detailed face, smooth skin, soft lighting, cinematic lighting, highres, 8k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), semi-realistic anime style, detailed face, smooth skin, soft lighting, cinematic lighting, highres, 8k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, blurry, bad feet, ugly, deformed, 3d, photorealistic"
         },
         "AnythingV5_赛博朋克": {
@@ -613,7 +613,7 @@
             "风格提示词": "cyberpunk anime, neon lights, dark urban, futuristic city, holographic, high contrast, detailed",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), cyberpunk anime style, neon lights, dark urban cityscape, futuristic, holographic displays, high contrast, detailed mecha, 8k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), cyberpunk anime style, neon lights, dark urban cityscape, futuristic, holographic displays, high contrast, detailed mecha, 8k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, photorealistic, realistic, 3d, ugly, deformed"
         },
         "AnythingV5_新海诚风": {
@@ -621,7 +621,7 @@
             "风格提示词": "Makoto Shinkai style, hyper-realistic sky, volumetric lighting, clouds, cinematic, anime scenery",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Makoto Shinkai style, hyper-realistic sky, volumetric lighting, cinematic composition, dramatic sunset, anime scenery, 8k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Makoto Shinkai style, hyper-realistic sky, volumetric lighting, cinematic composition, dramatic sunset, anime scenery, 8k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, photorealistic, realistic, 3d, ugly"
         },
         "AnythingV5_厚涂": {
@@ -629,7 +629,7 @@
             "风格提示词": "thick paint style, oil painting texture, brush strokes, painterly, matte painting, fantasy art",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), thick paint anime style, oil painting texture, brush strokes, rich layering, painterly, matte painting, fantasy art, 32k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), thick paint anime style, oil painting texture, brush strokes, rich layering, painterly, matte painting, fantasy art, 32k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, flat, anime screengrab, photograph"
         },
         "AnythingV5_韩漫": {
@@ -637,7 +637,7 @@
             "风格提示词": "webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, beautiful characters",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, beautiful characters, elegant, 32k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), webtoon style, Korean manhwa, clean lineart, glossy rendering, soft shading, beautiful characters, elegant, 32k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, ugly, photorealistic, realistic, 3d"
         },
         "AnythingV5_古风水墨": {
@@ -645,7 +645,7 @@
             "风格提示词": "Chinese ink wash style, traditional Chinese art, sumi-e, brush painting, zen, misty mountains",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Chinese ink wash anime style, sumi-e, brush painting, traditional Chinese art, zen, misty mountains, calligraphy lines, 8k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Chinese ink wash anime style, sumi-e, brush painting, traditional Chinese art, zen, misty mountains, calligraphy lines, 8k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, photorealistic, realistic, 3d, colorful"
         },
         "AnythingV5_吉卜力": {
@@ -653,7 +653,7 @@
             "风格提示词": "Studio Ghibli style, hand-drawn animation, soft watercolor backgrounds, whimsical, warm colors",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Studio Ghibli style, hand-drawn animation, soft watercolor backgrounds, whimsical, warm color palette, Miyazaki inspired, lush nature, 32k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), Studio Ghibli style, hand-drawn animation, soft watercolor backgrounds, whimsical, warm color palette, Miyazaki inspired, lush nature, 32k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, photorealistic, realistic, 3d, ugly, deformed"
         },
         "AnythingV5_黑暗奇幻": {
@@ -661,7 +661,7 @@
             "风格提示词": "dark fantasy anime, grim atmosphere, gothic castle, dark magic, dramatic shadows, epic",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), dark fantasy anime style, grim atmosphere, gothic castle, monsters, dark magic, dramatic shadows, blood moon, epic, 32k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), ((ultra-detailed)), dark fantasy anime style, grim atmosphere, gothic castle, monsters, dark magic, dramatic shadows, blood moon, epic, 32k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, bright, happy, cute, photorealistic"
         },
         "AnythingV5_校园青春": {
@@ -669,23 +669,31 @@
             "风格提示词": "school anime style, Japanese high school, clean, bright, youthful, romantic, soft lighting, detailed",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), school anime style, Japanese high school, clean, bright, youthful, romantic, soft lighting, detailed background, 32k, ",
-            "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, horror, dark, photorealistic, realistic, 3d"
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), school anime style, Japanese high school, clean, bright, youthful, romantic, soft lighting, detailed background, 32k, , ",
+            "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry"
         },
         "AnythingV5_水彩梦幻": {
             "版本": "SD 1.5",
             "风格提示词": "watercolor anime, dreamy ethereal, soft focus, pastel gradients, fairy tale, magical atmosphere",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), watercolor anime style, dreamy ethereal, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing particles, gentle, romantic, 32k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), watercolor anime style, dreamy ethereal, soft focus, pastel gradients, fairy tale, magical atmosphere, glowing particles, gentle, romantic, 32k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, harsh, photorealistic, realistic, 3d"
+        },
+        "普通": {
+            "版本": "SD 1.5",
+            "风格提示词": "anime style, high quality",
+            "MJ指令": "",
+            "绘图模型": "sd",
+            "sd_prompt_prefix": "",
+            "sd_negative_prompt": ""
         },
         "AnythingV5_机甲科幻": {
             "版本": "SD 1.5",
             "风格提示词": "mecha anime, sci-fi, giant robot, mechanical detail, dynamic pose, metal texture, battle scene",
             "MJ指令": "",
             "绘图模型": "sd",
-            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), mecha anime style, giant robot, mobile suit, mechanical detail, sci-fi battle, dynamic pose, metal texture, beam weapons, 8k, ",
+            "sd_prompt_prefix": "(((masterpiece))), (((best quality))), mecha anime style, giant robot, mobile suit, mechanical detail, sci-fi battle, dynamic pose, metal texture, beam weapons, 8k, , ",
             "sd_negative_prompt": "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, blurry, deformed, photorealistic"
         }
     },

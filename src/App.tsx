@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Layout } from '@arco-design/web-react';
+import { useState, useEffect } from 'react';
+import { Layout, Message } from '@arco-design/web-react';
 import { IconStorage } from '@arco-design/web-react/icon';
 import './styles/global.css';
 import Sidebar from './components/Sidebar';
@@ -18,7 +18,7 @@ import BatchView from './pages/BatchView';
 import DashboardView from './pages/DashboardView';
 import MonitorView from './pages/MonitorView';
 import PerformanceView from './pages/PerformanceView';
-import TaskQueuePanel, { getTasks } from './pages/TaskQueueView';
+import TaskQueuePanel, { getTaskStats } from './pages/TaskQueueView';
 
 const Sider = Layout.Sider;
 const Content = Layout.Content;
@@ -32,7 +32,9 @@ function App() {
     localStorage.setItem('pending_storyboard', storyId);
   };
 
-  (window as any).__showToast = (msg: string) => {};
+  (window as any).__showToast = (msg: string) => {
+    Message.info(msg);
+  };
 
   const renderView = () => {
     switch (currentView) {
@@ -54,8 +56,20 @@ function App() {
     }
   };
 
-  const queueTasks = getTasks();
-  const activeTaskCount = queueTasks.filter(t => t.status === 'running' || t.status === 'queued').length;
+  const [activeTaskCount, setActiveTaskCount] = useState(0);
+
+  // 定时获取活跃任务数
+  useEffect(() => {
+    const fetchCount = async () => {
+      try {
+        const stats = await getTaskStats();
+        setActiveTaskCount(stats.running + stats.queued);
+      } catch {}
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <>

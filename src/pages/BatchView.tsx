@@ -7,7 +7,8 @@
 import { useState, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
-import { Card, Typography, Button, Progress, Message, Table, Tag, Input } from '@arco-design/web-react';
+import { Card, Typography, Button, Tag, Progress, Message, Input, Divider } from '@arco-design/web-react';
+import { addGenerationTask } from './TaskQueueView';
 
 const { Title, Text } = Typography;
 const TextArea = Input.TextArea;
@@ -74,6 +75,12 @@ export default function BatchView() {
     for (let i = 0; i < updated.length; i++) {
       updated[i].status = 'running';
       setResults([...updated]);
+
+      // 写入任务队列
+      addGenerationTask(updated[i].prompt, {
+        source: 'batch',
+        taskType: 'text2img',
+      }).catch(() => null);
 
       try {
         const result = await invoke<string>('sd_generate', {

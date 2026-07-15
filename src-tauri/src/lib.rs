@@ -7,18 +7,24 @@ pub mod server;
 pub mod discovery;
 pub mod cosyvoice;
 pub mod monitor;
+pub mod fingerprint;
+pub mod db;
 
 use tauri::{Manager, WindowEvent};
 use tauri::LogicalPosition;
 use tauri::LogicalSize;
 use std::path::PathBuf;
+use std::sync::Mutex;
 use crate::cosyvoice::CosyVoiceProcess;
 use crate::data::AppData;
 use crate::server::ServerProcess;
+use crate::db::Database;
 
 pub struct AppState {
     pub data_dir: PathBuf,
 }
+
+pub struct DbState(pub Mutex<Database>);
 
 fn load_window_geometry(app: &tauri::AppHandle) -> Option<(f64, f64, f64, f64)> {
     let app_dir = app.path().app_data_dir().unwrap_or_else(|_| PathBuf::from("."));
@@ -76,6 +82,9 @@ pub fn run() {
             let app_dir = app.path().app_data_dir().unwrap_or_else(|_| PathBuf::from("."));
             std::fs::create_dir_all(&app_dir).ok();
             app.manage(AppState { data_dir: app_dir.clone() });
+            app.manage(DbState(Mutex::new(
+                Database::open(&app_dir).expect("Failed to open database")
+            )));
             crate::monitor::init_data_dir(app_dir.clone());
             app.manage(server::ServerProcess::new());
             app.manage(discovery::DiscoveryManager::new());
@@ -100,7 +109,7 @@ pub fn run() {
                 });
             }
 
-            logger::log(&app_dir, logger::LogLevel::Info, "system", "愿光传意 AI 漫剧启动");
+            logger::log_live(&app_dir, logger::LogLevel::Info, "system", "愿光传意 AI 漫剧启动");
 
             // 自动启动 SD 服务器（后台异步等待就绪）
             let app_handle_clone = app.handle().clone();
@@ -112,7 +121,7 @@ pub fn run() {
 
                 let already_running = server_proc.child.lock().unwrap().is_some();
                 if !already_running {
-                    logger::log(&app_dir_clone, logger::LogLevel::Info, "sd_server", "自动启动 SD 服务器...");
+                    logger::log_live(&app_dir_clone, logger::LogLevel::Info, "sd_server", "自动启动 SD 服务器...");
                     let script_path = format!("{}/Desktop/yuanguang-chuanyi/sd_server.py",
                         std::env::var("HOME").unwrap_or_default());
                     let port = "17860";
@@ -132,7 +141,7 @@ pub fn run() {
                             st.port = 17860;
                             d.server_state = Some(st);
                             crate::data::save_data(&app_dir_clone, &d);
-                            logger::log(&app_dir_clone, logger::LogLevel::Info, "sd_server", "SD 服务器进程已启动，等待就绪...");
+                            logger::log_live(&app_dir_clone, logger::LogLevel::Info, "sd_server", "SD 服务器进程已启动，等待就绪...");
 
                             // 异步轮询等待就绪（最多 60 秒）
                             let addr = "127.0.0.1:17860";
@@ -140,7 +149,7 @@ pub fn run() {
                             let max_wait = std::time::Duration::from_secs(60);
                             loop {
                                 if start.elapsed() > max_wait {
-                                    logger::log(&app_dir_clone, logger::LogLevel::Warn, "sd_server", "自动启动 SD 服务器超时");
+                                    logger::log_live(&app_dir_clone, logger::LogLevel::Warn, "sd_server", "自动启动 SD 服务器超时");
                                     break;
                                 }
                                 match tokio::time::timeout(
@@ -153,7 +162,7 @@ pub fn run() {
                                             st.status = "running".into();
                                         }
                                         crate::data::save_data(&app_dir_clone, &d);
-                                        logger::log(&app_dir_clone, logger::LogLevel::Info, "sd_server", "SD 服务器就绪");
+                                        logger::log_live(&app_dir_clone, logger::LogLevel::Info, "sd_server", "SD 服务器就绪");
                                         break;
                                     }
                                     _ => {
@@ -163,7 +172,7 @@ pub fn run() {
                             }
                         }
                         Err(e) => {
-                            logger::log(&app_dir_clone, logger::LogLevel::Error, "sd_server",
+                            logger::log_live(&app_dir_clone, logger::LogLevel::Error, "sd_server",
                                 &format!("自动启动 SD 服务器失败: {}", e));
                         }
                     }
@@ -243,6 +252,8 @@ pub fn run() {
             // 工具命令
             commands::read_image_as_base64,
             commands::save_base64_file,
+            // 日志
+            logger::get_live_logs,
             // 视频分割器
             commands::video_splitter_list,
             commands::video_splitter_split,
@@ -260,6 +271,28 @@ pub fn run() {
             commands::get_full_server_status,
             commands::get_system_monitor,
             commands::get_process_list,
+            // SQLite 数据库 — 任务队列 & 图片持久化
+            commands::create_generation_task,
+            commands::update_generation_task,
+            commands::list_generation_tasks,
+            commands::get_generation_task,
+            commands::delete_generation_task,
+            commands::clean_generation_tasks,
+            commands::get_generation_task_stats,
+            commands::save_generated_image,
+            commands::list_saved_images,
+            // 本地 SD 图生图
+            commands::sd_img2img,
+            // 图片管理（image_results 表）
+            commands::list_image_results,
+            commands::delete_image,
+            commands::read_saved_image_as_base64,
+            commands::get_image_filename,
+            commands::batch_delete_images,
+            commands::search_image_results,
+            // 二进制生图 & 服务端信息
+            commands::sd_generate_binary,
+            commands::fetch_server_info,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

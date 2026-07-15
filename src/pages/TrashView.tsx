@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Card, Typography, Button, Empty, Tag, Message } from '@arco-design/web-react';
+import { Card, Typography, Button, Empty, Tag, Message, Modal } from '@arco-design/web-react';
 import SkeletonLoader from '../components/SkeletonLoader';
 
 const { Title, Text } = Typography;
@@ -25,7 +25,16 @@ export default function TrashView({ showToast }: TrashViewProps) {
   };
 
   const permanentDel = async (id: string) => {
-    try { await invoke('permanent_delete', { id }); load(); } catch (e) { Message.error('失败: ' + e); }
+    Modal.confirm({
+      title: '确认永久删除',
+      content: '此操作不可恢复！项目数据将被彻底清除。确定永久删除？',
+      okText: '永久删除',
+      cancelText: '取消',
+      okButtonProps: { status: 'danger' },
+      onOk: async () => {
+        try { await invoke('permanent_delete', { id }); load(); Message.success('已永久删除'); } catch (e) { Message.error('失败: ' + e); }
+      },
+    });
   };
 
   const typeIcon: Record<string, string> = { project: '📁', story: '📖', character: '👤' };

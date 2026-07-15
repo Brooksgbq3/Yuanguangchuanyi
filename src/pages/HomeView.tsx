@@ -38,7 +38,6 @@ export default function HomeView({ onNavigate }: HomeViewProps) {
       flexDirection: 'column',
       justifyContent: 'center',
       alignItems: 'center',
-      padding: '0 28px',
     }}>
       {/* 英雄区 — 垂直居中 */}
       <div className="home-hero" style={{

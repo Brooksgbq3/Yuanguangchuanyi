@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { Card, Tag, Progress, Typography, Button, Grid, Spin, Descriptions } from '@arco-design/web-react';
+import { Card, Tag, Progress, Typography, Button, Grid, Spin, Descriptions, Modal } from '@arco-design/web-react';
 import {
   IconCheckCircle,
   IconCloseCircle,
@@ -8,6 +8,7 @@ import {
   IconPlayArrow,
   IconRefresh,
   IconStop,
+  IconDelete,
 } from '@arco-design/web-react/icon';
 
 const { Title, Text } = Typography;
@@ -90,6 +91,9 @@ export default function MonitorView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // 日志状态
+  const [logEntries, setLogEntries] = useState<Array<{time: string; level: string; module: string; message: string}>>([]);
+  const logRef = useRef<HTMLDivElement>(null);
 
   const fetchStatus = async () => {
     try {
@@ -106,8 +110,21 @@ export default function MonitorView() {
   useEffect(() => {
     fetchStatus();
     intervalRef.current = setInterval(fetchStatus, 1000);
+    // 日志轮询
+    const logTimer = setInterval(async () => {
+      try {
+        const entries = await (window as any).__TAURI_INTERNALS__.invoke('get_live_logs');
+        if (entries && entries.length > 0) {
+          setLogEntries(prev => {
+            const merged = [...prev, ...entries];
+            return merged.length > 500 ? merged.slice(-500) : merged;
+          });
+        }
+      } catch (e) { /* ignore */ }
+    }, 2000);
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
+      clearInterval(logTimer);
     };
   }, []);
 
@@ -368,6 +385,53 @@ export default function MonitorView() {
             <div><Text bold>{cv?.gpu_name || '-'}</Text></div>
           </Col>
         </Row>
+      </Card>
+
+      {/* ── 日志面板 ── */}
+      <Card
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span>操作日志</span>
+            <Tag color="default" className="fs-10">{logEntries.length} 条</Tag>
+          </div>
+        }
+        extra={
+          <Button size="mini" shape="round" icon={<IconDelete />}
+            onClick={() => {
+              Modal.confirm({
+                title: '确认清空日志',
+                content: '清空不会影响已保存的日志文件。确认清空？',
+                okText: '清空',
+                cancelText: '取消',
+                okButtonProps: { status: 'danger' },
+                onOk: () => setLogEntries([]),
+              });
+            }}
+          >清空</Button>
+        }
+        style={{ marginBottom: 16 }}
+      >
+        <div ref={logRef} style={{
+          background: '#0d0d14', borderRadius: 10, padding: '8px 10px',
+          maxHeight: 300, overflowY: 'auto',
+          fontFamily: "'SF Mono','Menlo',monospace", fontSize: 10, lineHeight: 1.8,
+        }}>
+          {logEntries.length === 0 ? (
+            <div style={{ textAlign: 'center', color: 'var(--color-text-3)', padding: '20px 0' }}>暂无日志</div>
+          ) : (
+            logEntries.map((e, i) => (
+              <div key={i} className="log-entry">
+                <span style={{ color: '#5a5a72', flexShrink: 0 }}>{e.time}</span>
+                <span style={{
+                  color: e.level === 'error' ? '#f25f5f' : e.level === 'warn' ? '#f0b34b' : e.level === 'success' ? '#69dbb0' : '#7c9cf0',
+                  flexShrink: 0, width: 70,
+                }}>[{e.level}]</span>
+                <span style={{ color: '#a29bfe', flexShrink: 0, width: 100 }}>[{e.module}]</span>
+                <span style={{ color: 'var(--color-text-2)' }}>{e.message}</span>
+              </div>
+            ))
+          )}
+        </div>
       </Card>
 
       <div style={{ textAlign: 'center', marginTop: 8, opacity: 0.5 }}>

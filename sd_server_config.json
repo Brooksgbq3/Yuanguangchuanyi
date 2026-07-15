@@ -1,0 +1,16 @@
+{
+  "server": {
+    "max_concurrent": 1,
+    "max_response_time": 300,
+    "model_path": "/Users/linhuan/.cache/huggingface/hub/models--Yntec--AnythingV5/snapshots/ca6595b27b8dce279b8f2b075a1e373907fda95b/Anything-v5.0-PRT.safetensors",
+    "model_type": "sd15",
+    "auto_downscale": true
+  },
+  "generation": {
+    "steps": 20,
+    "width": 512,
+    "height": 512,
+    "cfg_scale": 7.0,
+    "negative_prompt": ""
+  }
+}
