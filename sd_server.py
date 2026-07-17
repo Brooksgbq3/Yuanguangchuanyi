@@ -539,7 +539,31 @@ def _patch_mps_numpy():
             return orig_numpy(self.cpu())
         return orig_numpy(self)
     torch.Tensor.numpy = mps_safe_numpy
-    log.info("已应用 MPS numpy 兼容补丁")
+
+    # 也 patch 一下 scheduler 的 set_timesteps（SDXL 的步数计算会调用 numpy）
+    from diffusers.schedulers.scheduling_dpmsolver_multistep import DPMSolverMultistepScheduler
+    orig_set_timesteps = DPMSolverMultistepScheduler.set_timesteps
+    def patched_set_timesteps(self, num_inference_steps, device=None, **kwargs):
+        # 强制用 CPU 计算 timesteps，避免 MPS tensor → numpy 转换
+        return orig_set_timesteps(self, num_inference_steps, device='cpu', **kwargs)
+    DPMSolverMultistepScheduler.set_timesteps = patched_set_timesteps
+
+    # 同样 patch 其他常用 scheduler
+    try:
+        from diffusers.schedulers.scheduling_ddpm import DDPMScheduler
+        DDPMScheduler.set_timesteps = patched_set_timesteps
+    except ImportError:
+        pass
+    try:
+        from diffusers.schedulers.scheduling_euler_discrete import EulerDiscreteScheduler
+        orig = EulerDiscreteScheduler.set_timesteps
+        def euler_patched(self, num_inference_steps, device=None, **kwargs):
+            return orig(self, num_inference_steps, device='cpu', **kwargs)
+        EulerDiscreteScheduler.set_timesteps = euler_patched
+    except ImportError:
+        pass
+
+    log.info("已应用 MPS 兼容补丁（numpy + scheduler）")
 
 _patch_mps_numpy()
 
