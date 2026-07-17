@@ -211,6 +211,7 @@ def _load_sdxl(path: str, model_type: str):
     """加载 SDXL / SDXL-Refiner 模型"""
     global pipe, pipe_type
     from diffusers import StableDiffusionXLPipeline
+    import torch
 
     try:
         if path.endswith(".safetensors") or path.endswith(".ckpt"):
@@ -229,6 +230,19 @@ def _load_sdxl(path: str, model_type: str):
 
     pipe_type = model_type
 
+    # 确保所有组件在 MPS 上 + 设置默认设备
+    try:
+        device = "mps" if torch.backends.mps.is_available() else "cpu"
+        log.info(f"移动模型到 {device}...")
+        torch.set_default_device(device)
+        pipe = pipe.to(device)
+        for attr in ['unet', 'vae', 'text_encoder', 'text_encoder_2']:
+            if hasattr(pipe, attr) and getattr(pipe, attr) is not None:
+                setattr(pipe, attr, getattr(pipe, attr).to(device))
+        log.info(f"模型已在 {device} 上")
+    except Exception as e:
+        log.warning(f"设备迁移失败（将延迟移动）: {e}")
+
 def _save_config():
     cfg_path = os.path.join(os.path.dirname(__file__), "sd_server_config.json")
     try:
@@ -240,22 +254,55 @@ def _save_config():
     except Exception as e:
         log.warning(f"Config 保存失败: {e}")
 
-# ── Prompt 工程 ──
+# ── Prompt 工程（洛水风格增强版）──
 HAND_POSITIVE = ", (detailed hands:1.2), (perfect hands:1.2), (five fingers:1.1)"
-HAND_NEGATIVE = "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, blurry, ugly, deformed, malformed limbs, bad proportions, fused fingers, misplaced fingers, mutated hands, missing arms, extra arms"
+HAND_NEGATIVE = "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, blurry, ugly, deformed, malformed limbs, bad proportions, fused fingers, misplaced fingers, mutated hands, missing arms, extra arms, duplicate, morbid, mutilated, poorly drawn hands, poorly drawn face, mutation, deformed, bad anatomy, bad proportions, cloned face, disfigured, gross proportions"
+
+# 场景风格前缀 — 根据 prompt 内容自动匹配
+SCENE_STYLE_PREFIXES = {
+    "sky|night|star|moon|space|fly|fall|cloud": "cinematic aerial shot, breathtaking view, atmospheric, dramatic lighting, volumetric clouds, epic scale, (masterpiece:1.2), (best quality:1.2), ",
+    "fantasy|magic|glow|mystical|spirit|tower|realm": "ethereal fantasy art, magical glow, epic fantasy, detailed environment, mystical atmosphere, (masterpiece:1.2), (best quality:1.2), ",
+    "forest|tree|grass|wilderness|mountain|river": "lush natural landscape, detailed foliage, atmospheric depth, cinematic lighting, photorealistic nature, (masterpiece:1.2), ",
+    "tower|building|city|castle|room|interior": "detailed architecture, atmospheric interior, cinematic lighting, moody ambiance, professional photography, (masterpiece:1.2), ",
+    "person|man|woman|figure|portrait|face": "beautiful detailed face and eyes, perfect skin texture, natural expression, professional portrait lighting, (masterpiece:1.2), (best quality:1.2), ",
+    "fight|battle|action|explosion|crash": "dynamic action scene, dramatic motion blur, cinematic composition, high energy, intense atmosphere, (masterpiece:1.2), ",
+    "water|sea|ocean|rain|flood": "reflective water surface, atmospheric, cinematic lighting, ripples, droplets, (masterpiece:1.2), ",
+    "fire|flame|lava|burn": "warm glowing light, fire particles, dramatic lighting, dynamic composition, (masterpiece:1.2), ",
+    "robot|cyber|tech|machine|futuristic": "sci-fi concept art, technological detail, neon lighting, futuristic atmosphere, (masterpiece:1.2), ",
+}
 
 def optimize_prompt(prompt: str, neg: str = "") -> tuple[str, str]:
+    """增强版 prompt 优化 — 融合洛水风格的场景描述模板"""
     p = prompt
     n = neg if neg else generation_params.get("negative_prompt", "")
+
+    # 1. 场景风格匹配（检测 prompt 关键词，自动加前缀）
+    prompt_lower = p.lower()
+    matched_prefix = ""
+    for keywords, prefix in SCENE_STYLE_PREFIXES.items():
+        if any(kw.strip() in prompt_lower for kw in keywords.split("|")):
+            matched_prefix = prefix
+            break
+
+    if matched_prefix:
+        p = matched_prefix + p
+
+    # 2. 手部增强
+    if "detailed hands" not in p.lower() and "hand" in prompt_lower:
+        p += ", (detailed hands:1.1), (perfect hands:1.1)"
+
+    # 3. 负面提示词补全
     if not n:
         n = HAND_NEGATIVE
-    # 手部增强
-    if "detailed hands" not in p.lower():
-        p += ", (detailed hands:1.1)"
-    # 负面补全
-    for hk in ["lowres", "worst quality", "low quality", "blurry"]:
-        if hk not in n.lower():
-            n = f"{n}, {hk}"
+    else:
+        for hk in ["lowres", "worst quality", "low quality", "blurry", "bad anatomy", "bad hands"]:
+            if hk not in n.lower():
+                n = f"{n}, {hk}"
+
+    # 4. 通用质量标签
+    if "masterpiece" not in p.lower() and "best quality" not in p.lower():
+        p += ", (masterpiece:1.1), (best quality:1.1)"
+
     return p.strip(), n.strip()
 
 # ── 推理核心 ──
@@ -478,6 +525,23 @@ def scan_models() -> list[dict]:
                         "is_loaded": fp == current_model_path,
                     }
     return list(found.values())
+
+# ── MPS 兼容补丁 ──
+# diffusers 内部某些地方对 MPS tensor 调用 .numpy() 会崩溃
+# 通过猴子补丁让所有 tensor 在 .numpy() 前自动 .cpu()
+def _patch_mps_numpy():
+    import torch
+    if not torch.backends.mps.is_available():
+        return
+    orig_numpy = torch.Tensor.numpy
+    def mps_safe_numpy(self):
+        if self.device.type == 'mps':
+            return orig_numpy(self.cpu())
+        return orig_numpy(self)
+    torch.Tensor.numpy = mps_safe_numpy
+    log.info("已应用 MPS numpy 兼容补丁")
+
+_patch_mps_numpy()
 
 # ── API Models ──
 class Txt2ImgReq(BaseModel):
