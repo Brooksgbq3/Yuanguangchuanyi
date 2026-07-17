@@ -1,16 +1,16 @@
 {
   "server": {
     "max_concurrent": 1,
-    "max_response_time": 300,
-    "model_path": "/Users/linhuan/.cache/huggingface/hub/models--Yntec--AnythingV5/snapshots/ca6595b27b8dce279b8f2b075a1e373907fda95b/Anything-v5.0-PRT.safetensors",
-    "model_type": "sd15",
+    "max_response_time": 180,
+    "model_path": "/Users/linhuan/\u6f6e\u6c50/models/reproductionSDXL_v60.safetensors",
+    "model_type": "sdxl",
     "auto_downscale": true
   },
   "generation": {
-    "steps": 20,
+    "steps": 28,
     "width": 512,
     "height": 512,
-    "cfg_scale": 7.0,
-    "negative_prompt": ""
+    "cfg_scale": 9.0,
+    "negative_prompt": "lowres, bad anatomy"
   }
 }

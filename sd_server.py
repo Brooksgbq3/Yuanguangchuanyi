@@ -19,7 +19,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
-os.environ["HF_HUB_OFFLINE"] = "1"
+# 允许联网下载 HuggingFace 组件配置（单文件模型也需 config）
+os.environ["HF_HUB_OFFLINE"] = "0"
 os.environ["PYTORCH_MPS_HIGH_WATERMARK_RATIO"] = "0.0"
 os.environ["PYTORCH_MPS_LOW_WATERMARK_RATIO"] = "0.0"
 os.environ["PYTORCH_NO_MPS_FOR_FALLBACK"] = "1"
@@ -39,13 +40,16 @@ pipe_type = None       # "sd15" | "sdxl" | "sdxl-refiner"
 current_model_path = None
 paused = False
 
+# 异步模型加载状态
+_model_loading_status = {"in_progress": False, "stage": "idle", "message": "", "model": None, "error": None}
+
 # 默认生图参数 (SD1.5 友好)
 generation_params = {
     "steps": 20, "width": 512, "height": 512, "cfg_scale": 7.0,
     "negative_prompt": "",
 }
 server_config = {
-    "max_concurrent": 1, "max_response_time": 300,
+    "max_concurrent": 3, "max_response_time": 600,
     "model_path": "",
     "model_type": None,
     "auto_downscale": True,        # OOM 时自动降分辨率
@@ -103,6 +107,8 @@ def safe_resolution(w: int, h: int, model_type: str) -> tuple[int, int]:
 def _unload_model():
     """彻底卸载模型并释放显存"""
     global pipe, pipe_type, current_model_path
+    global _model_loading_status
+    _model_loading_status.update({"stage": "unloading", "message": "正在卸载旧模型...", "in_progress": True})
     if pipe is not None:
         log.info("正在卸载旧模型...")
         # 将模型移到 CPU 再删除
@@ -119,10 +125,12 @@ def _unload_model():
     if torch.backends.mps.is_available():
         torch.mps.empty_cache()
     log.info("模型已卸载，MPS 缓存已清空")
+    _model_loading_status.update({"stage": "unloaded", "message": "旧模型已卸载，正在加载新模型...", "in_progress": True})
 
 def _load_model(path: str):
     """加载模型，自动检测 SD1.5 / SDXL，先卸载旧模型"""
     global pipe, pipe_type, current_model_path
+    global _model_loading_status
 
     # 先卸载旧模型（安全地）
     _unload_model()
@@ -131,6 +139,7 @@ def _load_model(path: str):
     model_type = detect_model_type(path)
     t0 = time.time()
     log.info(f"开始加载 [{model_type}] 模型: {os.path.basename(path)}")
+    _model_loading_status.update({"stage": "loading", "message": f"正在加载 [{model_type}] {os.path.basename(path)}...", "model": path, "error": None, "in_progress": True})
     
     try:
         if model_type.startswith("sdxl"):
@@ -167,6 +176,7 @@ def _load_model(path: str):
         server_config["model_path"] = path
         server_config["model_type"] = model_type
         log.info(f"✅ [{model_type}] 模型加载完成: {time.time()-t0:.1f}s")
+        _model_loading_status.update({"stage": "done", "message": "模型加载完成", "in_progress": False, "error": None})
         _save_config()
     except Exception as e:
         log.error(f"❌ 模型加载失败: {e}")
@@ -176,6 +186,7 @@ def _load_model(path: str):
         pipe = None
         pipe_type = None
         current_model_path = None
+        _model_loading_status.update({"stage": "error", "message": f"模型加载失败: {str(e)[:100]}", "error": str(e)[:200], "in_progress": False})
         raise
 
 def _load_sd15(path: str):
@@ -416,7 +427,7 @@ async def _process_generation(task_id: str):
     finally:
         async with _queue_lock:
             _running_tasks.discard(task_id)
-            if len(_gen_tasks) > 100:
+            if len(_gen_tasks) > 1000:
                 for old_id in sorted(_gen_tasks.keys())[:-100]: del _gen_tasks[old_id]
 
 # ── 模型扫描 ──
@@ -576,6 +587,7 @@ async def status():
         "model_loaded": current_model_path is not None,
         "current_model": current_model_path,
         "current_type": pipe_type,
+        "loading_status": _model_loading_status,
         "paused": paused,
         "uptime_seconds": round(uptime, 1),
         "generation_count": gen_count,
