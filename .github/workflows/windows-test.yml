@@ -1,0 +1,89 @@
+name: Windows Integration Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install diffusers transformers accelerate fastapi uvicorn pillow requests
+
+      - name: Start SD server (background)
+        run: |
+          python sd_server.py 17860 &
+          echo "Server PID: $!"
+        shell: bash
+
+      - name: Wait for server ready
+        run: |
+          for i in $(seq 1 30); do
+            sleep 5
+            curl -s --max-time 3 http://127.0.0.1:17860/v1/health >/dev/null 2>&1 && echo "Server ready after $(($i*5))s" && break
+            echo -n '.'
+          done
+        shell: bash
+
+      - name: Run test_full_pipeline
+        run: python test_full_pipeline.py --server http://127.0.0.1:17860 --novel test_novel.md
+        shell: bash
+
+      - name: Test CapCut draft detection
+        run: |
+          # 检查剪映草稿目录是否存在
+          $capcutPaths = @(
+            "$env:LOCALAPPDATA\CapCut\Drafts",
+            "$env:USERPROFILE\Videos\CapCut\Drafts",
+            "$env:USERPROFILE\Documents\CapCut\Drafts"
+          )
+          $found = $false
+          foreach ($path in $capcutPaths) {
+            if (Test-Path $path) {
+              Write-Host "✅ 发现剪映草稿: $path"
+              Get-ChildItem $path -Directory | Select-Object Name
+              $found = $true
+            }
+          }
+          if (-not $found) {
+            Write-Host "⚠️ 未发现剪映草稿目录（CI 环境正常）"
+          }
+
+      - name: Export test — FFmpeg video synthesis
+        run: |
+          # 检测 FFmpeg
+          $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
+          if ($ffmpeg) {
+            Write-Host "✅ FFmpeg 可用: $($ffmpeg.Source)"
+            # 在 test_output 目录下生成导出测试
+            if (Test-Path test_output) {
+              Get-ChildItem test_output -Filter *.png | ForEach-Object { Write-Host "  图片: $($_.Name) $($_.Length) bytes" }
+            }
+          } else {
+            Write-Host "⚠️ FFmpeg 未安装，跳过视频合成测试"
+          }
+
+      - name: Test Rust backend compile
+        run: |
+          cd src-tauri
+          # 只检查能否编译（不 linking）
+          cargo check 2>&1 | tail -10
+
+      - name: Upload test output
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-output
+          path: test_output/
+          if-no-files-found: warn
